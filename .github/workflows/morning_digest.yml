@@ -2,8 +2,9 @@ name: Morning News Digest
 
 on:
   schedule:
-    # 毎朝 07:00 JST (= UTC 22:00 前日)
-    - cron: "0 22 * * *"
+    # 毎朝 06:37 JST (= UTC 21:37 前日)
+    # 毎時00分は Actions が混み実行が遅れやすいため、分をずらしている（#32）
+    - cron: "37 21 * * *"
   workflow_dispatch: # 手動実行も可能
 
 permissions:
