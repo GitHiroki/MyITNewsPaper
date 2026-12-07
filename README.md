@@ -71,12 +71,16 @@ summary を3〜4文（何の話か／要点／誰に関係するか）で書か�
 
 ### 通知時間を変える
 
-`.github/workflows/morning_digest.yml`のcronを変更
+毎朝の起動は GitHub の `schedule` ではなく、Cloudflare Workers の Cron Trigger（Worker 名 `myitnewspaper-cron`）から
+`morning_digest.yml` を `workflow_dispatch` で呼んでいる（GitHub の `schedule` は数時間遅れるため。#33）。
+時刻を変えるときは、Cloudflare ダッシュボードでこの Worker の Cron Trigger を変える。cron は UTC で書く。
 
-```yaml
+```text
 # 例：8時に変更（UTC 23:00）
-- cron: "0 23 * * *"
+0 23 * * *
 ```
+
+Worker のコードと設定手順は #33 にある。
 
 
 
