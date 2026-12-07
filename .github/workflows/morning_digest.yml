@@ -1,10 +1,8 @@
 name: Morning News Digest
 
 on:
-  schedule:
-    # 毎朝 06:37 JST (= UTC 21:37 前日)
-    # 毎時00分は Actions が混み実行が遅れやすいため、分をずらしている（#32）
-    - cron: "37 21 * * *"
+  # 毎朝 06:37 JST に Cloudflare Workers の Cron Trigger（myitnewspaper-cron）から
+  # GitHub API 経由で起動する。GitHub の schedule は数時間遅れるため使わない（#33, #35）
   workflow_dispatch: # 手動実行も可能
 
 permissions:
