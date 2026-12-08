@@ -31,7 +31,7 @@ Actionsの手動実行
 - `python main.py`
 
 ### 確認
-- `public/index.html`が出力されるので、ブラウザで開いて確認する（GitHub Pages にはこの `public/` だけが公開される）
+- `public/index.html`が出力されるので、ブラウザで開いて確認する（Cloudflare にはこの `public/` だけが公開される）
 
 ## カスタマイズ
 
@@ -83,6 +83,22 @@ summary を3〜4文（何の話か／要点／誰に関係するか）で書か�
 Worker のコードと設定手順は #33 にある。
 
 
+
+## 公開先
+
+ページは Cloudflare Workers の静的アセットとして `https://itnewspaper.dassimen.dev/` で公開している（#37）。
+GitHub Actions の deploy ジョブが `wrangler deploy` で `public/` をアップロードする。設定は `wrangler.jsonc`。
+
+- Worker 名は `myitnewspaper`（起動用の `myitnewspaper-cron` とは別）
+- カスタムドメインは `wrangler.jsonc` の `routes`（`custom_domain: true`）で割り当てる。DNS レコードも deploy 時に作られる
+- `*.workers.dev` では公開しない（`workers_dev: false`）
+
+リポジトリの Secrets に次の2つが必要：
+
+| Secret | 中身 |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | API トークン。テンプレート「Edit Cloudflare Workers」（Workers 編集用）で、アカウントは自分のアカウント、ゾーンは `dassimen.dev` だけに絞って作る |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare のアカウント ID |
 
 ## デザイン
 

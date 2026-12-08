@@ -16,7 +16,7 @@ import score
 from fetch_news import fetch_all_news
 from summarize import DigestReport, build_html
 
-# Pages にはこのディレクトリだけを公開する（ソース一式を配信しないため）
+# Cloudflare にはこのディレクトリだけを公開する（ソース一式を配信しないため）
 OUTPUT_DIR = "public"
 OUTPUT_FILE = os.path.join(OUTPUT_DIR, "index.html")
 
