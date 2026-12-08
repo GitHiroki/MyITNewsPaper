@@ -4,10 +4,16 @@
 {
   "name": "myitnewspaper",
   "compatibility_date": "2026-12-01",
+  // 過去のダイジェスト（日付ページと一覧）を R2 から返す。アセットに無いパスだけがここに来る
+  "main": "src/worker.js",
   // main.py が書き出す public/ だけを公開する（ソース一式は配信しない）
   "assets": {
     "directory": "./public"
   },
+  // 過去分の置き場所。archive ジョブが YYYY-MM-DD.html / .json を入れる
+  "r2_buckets": [
+    { "binding": "ARCHIVE", "bucket_name": "myitnewspaper-archive" }
+  ],
   // 公開URL。DNS レコードと証明書は wrangler deploy のときに Cloudflare が作る
   "routes": [
     { "pattern": "itnewspaper.dassimen.dev", "custom_domain": true }

@@ -11,14 +11,18 @@ main.py
 """
 
 import os
+from datetime import datetime
 
+import archive
 import score
 from fetch_news import fetch_all_news
-from summarize import DigestReport, build_html
+from summarize import JST, STYLE, DigestReport, render_html, summarize_all
 
 # Cloudflare にはこのディレクトリだけを公開する（ソース一式を配信しないため）
 OUTPUT_DIR = "public"
 OUTPUT_FILE = os.path.join(OUTPUT_DIR, "index.html")
+# 過去分の一覧ページ（Worker が作る）が読み込むスタイル。今日のページと同じもの
+STYLE_FILE = os.path.join(OUTPUT_DIR, "style.css")
 
 
 def _oneline(text: str) -> str:
@@ -26,7 +30,7 @@ def _oneline(text: str) -> str:
     return " ".join(text.split())
 
 
-def write_github_output(report: DigestReport) -> None:
+def write_github_output(report: DigestReport, date: str) -> None:
     """build ジョブの outputs 経由で deploy ジョブへ結果を渡す"""
     path = os.environ.get("GITHUB_OUTPUT")
     if not path:
@@ -37,6 +41,7 @@ def write_github_output(report: DigestReport) -> None:
         failed = ", ".join(filter(None, [failed, f"(未処理: {', '.join(report.skipped)})"]))
 
     values = {
+        "date": date,
         "status": report.status,
         "reason": _oneline(report.reason),
         "ok_sources": str(report.ok_sources),
@@ -80,6 +85,7 @@ def write_step_summary(report: DigestReport) -> None:
 
 
 def main():
+    now = datetime.now(JST)
     print("📡 ニュース取得中...")
     all_news = fetch_all_news()
     total = sum(len(v) for v in all_news.values())
@@ -95,12 +101,19 @@ def main():
         )
 
     print("🤖 Claude APIでサマリ生成・HTML構築中...")
-    html, report = build_html(all_news)
+    summarized, report = summarize_all(all_news)
+    html = render_html(summarized, report, now)
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         f.write(html)
+    with open(STYLE_FILE, "w", encoding="utf-8") as f:
+        f.write(STYLE)
     print(f"📄 {OUTPUT_FILE} を生成しました")
+
+    record = archive.build_record(all_news, summarized, report, score_report, now)
+    for path in archive.write(html, record):
+        print(f"🗄 {path} を生成しました")
 
     print(
         f"📊 サマリ生成結果: status={report.status} "
@@ -111,7 +124,7 @@ def main():
     for name in report.skipped:
         print(f"   - {name}: 致命的エラーのため未実行")
 
-    write_github_output(report)
+    write_github_output(report, record["date"])
     write_step_summary(report)
     score.write_step_summary(score_report)
 

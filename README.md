@@ -88,6 +88,44 @@ Worker のコードと設定手順は #33 にある。
 
 Cloudflare Workers で `https://itnewspaper.dassimen.dev/` に公開している（設定は `wrangler.jsonc`）。
 
+## 過去分の保存
+
+毎回の実行で、その日の分を R2 のバケット `myitnewspaper-archive` に `YYYY-MM-DD.html`（ページ）と `YYYY-MM-DD.json`（記事データ）で残す。
+同じ日に何度か実行したときは最後の分で上書きされる。
+
+- 日付ページ: `/YYYY/MM/DD/`、一覧: `/archive/`（`src/worker.js` が R2 から返す）
+
+記事データ JSON の形：
+
+```jsonc
+{
+  "version": 1,
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T06:38:12+09:00",
+  "status": "ok",            // ok | degraded | fatal（サマリ生成の結果）
+  "reason": "",
+  "jev": { "status": "ok", "model": "jev-latest", "min_score": 2.0 },  // 選別しなかった日は status "disabled"、他は null
+  "sources": [
+    {
+      "name": "Hacker News",
+      "group": "技術",
+      "summary_status": "ok",  // ok | failed | skipped
+      "reason": "",
+      "articles": [
+        {
+          "title": "元のタイトル",
+          "title_ja": "日本語タイトル",
+          "url": "https://...",
+          "summary": "要約",
+          "published": "Tue, 08 Dec 2026 21:00:00 +0000",  // 無ければ null
+          "jev_score": 3.2  // 選別しなかったとき・判定に失敗したときは null
+        }
+      ]
+    }
+  ]
+}
+```
+
 ## デザイン
 
 ページの見た目は [デジタル庁デザインシステム（DADS）](https://design.digital.go.jp/dads/) に準拠しています。

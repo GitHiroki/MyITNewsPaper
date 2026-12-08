@@ -12,6 +12,7 @@ __pycache__/
 
 # 生成ファイル
 public/
+archive/
 
 # Claude Code
 CLAUDE.md
