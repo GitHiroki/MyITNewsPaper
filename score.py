@@ -225,7 +225,8 @@ def rank_and_trim(all_news: dict[str, list[dict[str, Any]]]) -> tuple[dict[str, 
             else:
                 report.min_fallback.append(name)  # 閾値で全部切れたので、閾値なしで上位を残す
         kept = ranked[:KEEP_PER_SOURCE]
-        trimmed[name] = [a for _, a in kept]
+        # スコアは記事データに載せて、要約後の保存（archive.py）まで持ち回す
+        trimmed[name] = [{**a, "jev_score": scores[(name, i)]} for i, a in kept]
         report.picks[name] = [(scores[(name, i)], a.get("title", ""), a.get("url", "")) for i, a in kept]
         report.dropped += len(arts) - len(kept)
 
