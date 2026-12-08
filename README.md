@@ -31,7 +31,7 @@ Actionsの手動実行
 - `python main.py`
 
 ### 確認
-- `public/index.html`が出力されるので、ブラウザで開いて確認する（GitHub Pages にはこの `public/` だけが公開される）
+- `public/index.html`が出力されるので、ブラウザで開いて確認する（Cloudflare にはこの `public/` だけが公開される）
 
 ## カスタマイズ
 
@@ -83,6 +83,10 @@ summary を3〜4文（何の話か／要点／誰に関係するか）で書か�
 Worker のコードと設定手順は #33 にある。
 
 
+
+## 公開先
+
+Cloudflare Workers で `https://itnewspaper.dassimen.dev/` に公開している（設定は `wrangler.jsonc`）。
 
 ## デザイン
 

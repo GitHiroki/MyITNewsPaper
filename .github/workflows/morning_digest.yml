@@ -7,12 +7,10 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # 同時デプロイを防ぐ（前のジョブが終わってから次を実行）
 concurrency:
-  group: pages
+  group: deploy
   cancel-in-progress: false
 
 jobs:
@@ -49,22 +47,38 @@ jobs:
           JEV_MIN_SCORE: "2.0"
         run: python main.py
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
+      - name: Upload site artifact
+        uses: actions/upload-artifact@v7
         with:
+          name: site
           path: public   # main.py が index.html を書き出すディレクトリ。ここだけを公開する
+          if-no-files-found: error
+          retention-days: 7
 
-  # --- ② GitHub Pages にデプロイ ---
+  # --- ② Cloudflare（Workers の静的アセット）にデプロイ ---
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      PAGE_URL: https://itnewspaper.dassimen.dev/
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+      # wrangler.jsonc を読むためにチェックアウトする
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download site artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: public
+
+      - name: Deploy to Cloudflare
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          command: deploy
 
       # サマリ生成が劣化していた場合は ⚠️ 版に差し替えて原因を本文に載せる
       - name: Notify Slack
@@ -75,7 +89,6 @@ jobs:
           OK_SOURCES: ${{ needs.build.outputs.ok_sources }}
           TOTAL_SOURCES: ${{ needs.build.outputs.total_sources }}
           FAILED_SOURCES: ${{ needs.build.outputs.failed_sources }}
-          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
@@ -124,7 +137,7 @@ jobs:
           if [ "$BUILD_RESULT" != "success" ]; then
             FAILED_JOB="build（ニュース取得・HTML生成）"
           elif [ "$DEPLOY_RESULT" != "success" ]; then
-            FAILED_JOB="deploy（GitHub Pages へのデプロイ）"
+            FAILED_JOB="deploy（Cloudflare へのデプロイ）"
           else
             FAILED_JOB="不明"
           fi
