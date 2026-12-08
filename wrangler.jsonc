@@ -1,4 +1,4 @@
-// ダイジェストページを Cloudflare Workers の静的アセットとして公開する設定（#37）
+// ダイジェストページを Cloudflare Workers の静的アセットとして公開する設定
 // GitHub Actions（morning_digest.yml の deploy ジョブ）から wrangler deploy で使う。
 // 起動用の Worker（myitnewspaper-cron）とは別の Worker。
 {
