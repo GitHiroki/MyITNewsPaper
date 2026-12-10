@@ -1,11 +1,11 @@
 ---
 name: digest-preview
-description: MyITNewsPaper の digest ページ（summarize.py が出力する index.html）の見た目を、Claude API を叩かずにサンプルデータで描画し、PC・スマホのスクリーンショットと変更前後の比較画像を作る。summarize.py の CSS や HTML テンプレート、build_html / _banner_html を触ったとき、デザインシステムやトークンを適用するとき、「見た目を確認したい」「どう見える？」「スクショで見せて」「崩れてない？」と言われたときは必ずこの手順を使う。コードを読んで「たぶん大丈夫」と答えるのではなく、実際に描画して目で確かめるためのもの。
+description: MyITNewsPaper の digest ページ（summarize.py が出力する index.html）の見た目を、Claude API を叩かずにサンプルデータで描画し、PC・スマホのスクリーンショットと変更前後の比較画像を作る。templates/ の CSS や HTML テンプレート、summarize.py の render_html / _banner_html を触ったとき、デザインシステムやトークンを適用するとき、「見た目を確認したい」「どう見える？」「スクショで見せて」「崩れてない？」と言われたときは必ずこの手順を使う。コードを読んで「たぶん大丈夫」と答えるのではなく、実際に描画して目で確かめるためのもの。
 ---
 
 # digest ページのデザインプレビュー
 
-`summarize.py` のテンプレートは本番の GitHub Actions でしか実行されないため、
+`templates/` のテンプレートは本番の GitHub Actions でしか実行されないため、
 CSS をいじっても手元では何も確認できない。このスキルは `summarize.build_html` を
 **ダミーデータで直接呼び**、実際のブラウザで描画してスクショを撮る。
 

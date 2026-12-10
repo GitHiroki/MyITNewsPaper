@@ -130,7 +130,8 @@ Cloudflare Workers で `https://itnewspaper.dassimen.dev/` に公開している
 
 ページの見た目は [デジタル庁デザインシステム（DADS）](https://design.digital.go.jp/dads/) に準拠しています。
 色・角丸・フォントの値は `@digital-go-jp/design-tokens` v2.0.1 から引用し、
-`summarize.py` の `STYLE` に CSS 変数としてまとめてあります。
+`templates/style.css` に CSS 変数としてまとめてあります。
+ページの HTML は `templates/*.html` にあり、`summarize.py` が `{{name}}` の部分に値を差し込んで組み立てます。
 
 - キーカラーは Blue-900 `#0017c1`。リンクはキーカラー＋下線
 - 書体は Noto Sans JP に統一

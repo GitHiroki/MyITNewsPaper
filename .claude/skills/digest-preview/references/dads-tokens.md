@@ -1,7 +1,7 @@
 # デジタル庁デザインシステム（DADS）のトークン
 
 digest ページの配色・書体・角丸は [DADS](https://design.digital.go.jp/dads/) に準拠している。
-実際の値は `summarize.py` の `STYLE` 冒頭に CSS 変数として定義してあるので、
+実際の値は `templates/style.css` の冒頭に CSS 変数として定義してあるので、
 まずはそこを見る。ここは「なぜその値なのか」と「増やしたいときにどこから取るか」の控え。
 
 ## 値の入手方法
