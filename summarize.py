@@ -14,6 +14,8 @@ import re
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone, timedelta
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 import anthropic
@@ -297,157 +299,41 @@ def summarize_source(source_name: str, articles: list[dict[str, Any]]) -> Source
         return SourceResult(source_name, fallback_items(articles, keep_summary=is_trending), ok=False, reason=reason)
 
 
-# デジタル庁デザインシステム（DADS）のスタイル
-# 色・角丸・フォントの値は @digital-go-jp/design-tokens v2.0.1 (dist/tokens.css) より
-# https://design.digital.go.jp/dads/
-STYLE = """
-    :root {
-      --color-key-50: #e8f1fe;
-      --color-key-100: #d9e6ff;
-      --color-key-200: #c5d7fb;
-      --color-key-900: #0017c1;   /* キーカラー */
-      --color-key-1000: #00118f;
-      --color-key-1200: #000060;
-      --color-white: #ffffff;
-      --color-gray-50: #f2f2f2;
-      --color-gray-100: #e6e6e6;
-      --color-gray-200: #cccccc;
-      --color-gray-536: #767676;  /* 4.5:1 を満たす最も薄いグレー */
-      --color-gray-700: #4d4d4d;
-      --color-gray-800: #333333;
-      --color-gray-900: #1a1a1a;  /* 本文色 */
-      --color-warning-1: #b78f00;
-      --color-warning-bg: #fbf5e0;
-      --color-success-1: #259d63;
-      --color-focus-ring: #ffc700;
-      --radius-4: 4px;
-      --radius-8: 8px;
-      --font-sans: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: var(--font-sans);
-      font-size: 16px;
-      line-height: 1.7;
-      color: var(--color-gray-900);
-      background: var(--color-gray-50);
-      -webkit-font-smoothing: antialiased;
-    }
-    /* DADS のフォーカスインジケーター（黒アウトライン + 黄色リング） */
-    a:focus-visible, .skip-link:focus {
-      outline: 2px solid var(--color-gray-900);
-      outline-offset: 0;
-      box-shadow: 0 0 0 4px var(--color-focus-ring);
-      border-radius: var(--radius-4);
-    }
-    .skip-link {
-      position: absolute; left: 16px; top: -48px;
-      background: var(--color-white); color: var(--color-key-900);
-      padding: 8px 16px; border-radius: var(--radius-4); font-weight: 700;
-      transition: top .15s;
-    }
-    .skip-link:focus { top: 8px; z-index: 100; }
-    header {
-      background: var(--color-white);
-      border-bottom: 1px solid var(--color-gray-200);
-      position: sticky; top: 0; z-index: 10;
-    }
-    .header-inner {
-      max-width: 1120px; margin: 0 auto;
-      padding: 16px 24px;
-      display: flex; align-items: center; gap: 16px;
-    }
-    .logo {
-      font-size: 20px; font-weight: 700; letter-spacing: .02em;
-      color: var(--color-key-900);
-    }
-    .date-badge {
-      margin-left: auto;
-      font-size: 14px; font-weight: 700;
-      color: var(--color-key-1000); background: var(--color-key-50);
-      border: 1px solid var(--color-key-200);
-      padding: 2px 12px; border-radius: 999px;
-    }
-    main { max-width: 1120px; margin: 0 auto; padding: 32px 24px 64px; }
-    .lede { font-size: 14px; color: var(--color-gray-700); margin-bottom: 24px; }
-    .lede .status {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-weight: 700; color: var(--color-success-1);
-    }
-    section { margin-bottom: 40px; }
-    h2 {
-      font-size: 22px; font-weight: 700; line-height: 1.5;
-      padding-left: 12px; margin-bottom: 16px;
-      border-left: 4px solid var(--color-key-900);
-      display: flex; align-items: baseline; gap: 12px;
-    }
-    h2 .count { font-size: 14px; font-weight: 400; color: var(--color-gray-536); }
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 16px;
-    }
-    .card {
-      background: var(--color-white);
-      border: 1px solid var(--color-gray-200);
-      border-radius: var(--radius-8);
-      overflow: hidden;
-    }
-    .card-header {
-      font-size: 16px; font-weight: 700;
-      color: var(--color-key-1000); background: var(--color-key-50);
-      border-bottom: 1px solid var(--color-key-100);
-      padding: 8px 16px;
-    }
-    ul { list-style: none; }
-    li { border-bottom: 1px solid var(--color-gray-100); }
-    li:last-child { border-bottom: none; }
-    li a {
-      display: block; padding: 12px 16px 4px;
-      font-size: 17px; font-weight: 700; line-height: 1.5;
-      color: var(--color-key-900);
-      text-decoration: underline; text-underline-offset: 3px;
-    }
-    li a:hover { color: var(--color-key-1000); background: var(--color-key-50); }
-    li a:visited { color: var(--color-key-1200); }
-    .summary {
-      font-size: 14px; line-height: 1.7; color: var(--color-gray-700);
-      padding: 0 16px 12px;
-    }
-    /* 劣化時の警告バナー（DADS の Notification Banner 相当） */
-    .notice {
-      background: var(--color-warning-bg);
-      border: 2px solid var(--color-warning-1);
-      border-radius: var(--radius-8);
-      padding: 16px; margin-bottom: 24px;
-      display: flex; gap: 12px; align-items: flex-start;
-    }
-    .notice-icon {
-      flex: none; width: 24px; height: 24px; border-radius: 50%;
-      background: var(--color-warning-1); color: var(--color-white);
-      font-size: 15px; font-weight: 700; display: grid; place-items: center;
-      margin-top: 2px;
-    }
-    .notice strong { display: block; font-size: 18px; line-height: 1.5; }
-    .notice p { font-size: 14px; color: var(--color-gray-800); }
-    footer {
-      background: var(--color-gray-900); color: var(--color-white);
-      font-size: 14px; padding: 24px;
-    }
-    .footer-inner {
-      max-width: 1120px; margin: 0 auto;
-      display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline;
-    }
-    footer .muted { color: var(--color-gray-200); }
-    footer .footer-link { color: var(--color-white); text-underline-offset: 3px; }
-    @media (max-width: 600px) {
-      .cards { grid-template-columns: 1fr; }
-      .header-inner { padding: 12px 16px; }
-      .logo { font-size: 17px; }
-      main { padding: 24px 16px 48px; }
-      h2 { font-size: 20px; }
-    }
-"""
+# ページの HTML と CSS は templates/ に置いている（#41）。
+# テンプレートの書き方は {{name}} の差し込みだけにしてある。#45 の TypeScript 版でも同じファイルを使えるようにするため。
+TEMPLATE_DIR = Path(__file__).resolve().parent / "templates"
+_PLACEHOLDER = re.compile(r"\{\{(\w+)\}\}")
+
+
+@lru_cache(maxsize=None)
+def _template(name: str) -> str:
+    """templates/ のファイルを読む（末尾の改行は落とす）"""
+    return (TEMPLATE_DIR / name).read_text(encoding="utf-8").removesuffix("\n")
+
+
+def render_template(name: str, **values: Any) -> str:
+    """テンプレートの {{name}} に値を差し込む
+
+    値はそのまま入る（エスケープはしない）。差し込んだ値の中の {{...}} は展開しない。
+    テンプレートにある名前の渡し忘れと、テンプレートに無い名前は、どちらもエラーにする。
+    """
+    text = _template(name)
+    used = set(_PLACEHOLDER.findall(text))
+    missing = used - values.keys()
+    extra = values.keys() - used
+    if missing or extra:
+        raise KeyError(f"{name}: 渡し忘れ {sorted(missing)} / 余分 {sorted(extra)}")
+    return _PLACEHOLDER.sub(lambda m: str(values[m.group(1)]), text)
+
+
+def _indent(text: str, spaces: int) -> str:
+    """入れ子のテンプレートを差し込むときに字下げをそろえる（見た目には影響しない）"""
+    pad = " " * spaces
+    return "\n".join(pad + line if line else line for line in text.split("\n"))
+
+
+# 今日のページに埋め込み、過去分の一覧ページ（Worker）には public/style.css として配るスタイル
+STYLE = _template("style.css") + "\n"
 
 
 def _banner_html(report: "DigestReport") -> str:
@@ -460,14 +346,7 @@ def _banner_html(report: "DigestReport") -> str:
         headline = "本日は一部のソースで AI 要約を生成できませんでした"
     reason = html_lib.escape(report.reason or "原因不明")
     counts = f"要約成功 {report.ok_sources} / {report.total_sources} ソース"
-    return f'''
-    <div class="notice" role="status">
-      <span class="notice-icon" aria-hidden="true">!</span>
-      <div>
-        <strong>{headline}</strong>
-        <p>理由: {reason}（{counts}）。要約できなかったソースは、記事のタイトルとリンクのみ掲載しています。</p>
-      </div>
-    </div>'''
+    return render_template("banner.html", headline=headline, reason=reason, counts=counts)
 
 
 def summarize_all(all_news: dict[str, list[dict[str, Any]]]) -> tuple[dict[str, list[dict]], DigestReport]:
@@ -521,11 +400,10 @@ def render_html(summarized: dict[str, list[dict]], report: DigestReport, now: da
 
     banner_html = _banner_html(report)
 
-    # HTML生成
     total_items = 0
-    sections_html = ""
+    sections = []
     for group_name, source_names in GROUPS.items():
-        cards_html = ""
+        cards = []
         group_items = 0
         for source_name in source_names:
             items = summarized.get(source_name, [])
@@ -533,70 +411,39 @@ def render_html(summarized: dict[str, list[dict]], report: DigestReport, now: da
                 continue
             group_items += len(items)
 
-            items_html = ""
+            items_html = []
             for item in items:
-                summary_html = f'<p class="summary">{item["summary"]}</p>' if item.get("summary") else ""
-                items_html += f"""
-                <li>
-                  <a href="{item['url']}" target="_blank" rel="noopener">{item['title_ja']}</a>
-                  {summary_html}
-                </li>"""
+                summary_html = (
+                    render_template("item_summary.html", summary=item["summary"]) if item.get("summary") else ""
+                )
+                items_html.append(
+                    render_template("item.html", url=item["url"], title=item["title_ja"], summary=summary_html)
+                )
 
-            cards_html += f"""
-            <div class="card">
-              <div class="card-header">{source_name}</div>
-              <ul>{items_html}
-              </ul>
-            </div>"""
+            cards.append(render_template(
+                "card.html", source_name=source_name, items=_indent("\n".join(items_html), 4),
+            ))
 
-        if cards_html:
+        if cards:
             total_items += group_items
-            sections_html += f"""
-          <section>
-            <h2>{group_name}<span class="count">{group_items}件</span></h2>
-            <div class="cards">{cards_html}
-            </div>
-          </section>"""
+            sections.append(render_template(
+                "section.html", group_name=group_name, count=group_items, cards=_indent("\n".join(cards), 4),
+            ))
 
-    status_html = '<span class="status">● 全ソース要約済み</span>' if report.status == "ok" else ""
-    lede_html = (
-        f'<p class="lede">{report.total_sources}ソースから {total_items} 件をお届けします。'
-        f'{status_html}</p>'
+    status_html = render_template("lede_status_ok.html") if report.status == "ok" else ""
+    lede_html = render_template(
+        "lede.html", total_sources=report.total_sources, total_items=total_items, status=status_html,
     )
 
-    html = f"""<!DOCTYPE html>
-<html lang="ja">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>朝のニュースダイジェスト - {today}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-  <style>{STYLE}</style>
-</head>
-<body>
-  <a class="skip-link" href="#main">本文へスキップ</a>
-  <header>
-    <div class="header-inner">
-      <div class="logo">Morning Digest</div>
-      <div class="date-badge">{today_iso}</div>
-    </div>
-  </header>
-  <main id="main">{banner_html}
-    {lede_html}{sections_html}
-  </main>
-  <footer>
-    <div class="footer-inner">
-      <span>Morning News Digest</span>
-      <span class="muted">Generated by Claude API · {today}</span>
-      <a class="footer-link" href="/archive/">過去のダイジェスト</a>
-    </div>
-  </footer>
-</body>
-</html>"""
-
-    return html
+    return render_template(
+        "page.html",
+        date_ja=today,
+        date_iso=today_iso,
+        style=_indent(STYLE.removesuffix("\n"), 4),
+        banner=_indent(banner_html, 4),
+        lede=_indent(lede_html, 4),
+        sections=_indent("\n".join(sections), 4),
+    )
 
 
 def build_html(all_news: dict[str, list[dict[str, Any]]], now: datetime | None = None) -> tuple[str, DigestReport]:
