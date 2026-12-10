@@ -402,7 +402,8 @@ def render_html(summarized: dict[str, list[dict]], report: DigestReport, now: da
 
     total_items = 0
     sections = []
-    for group_name, source_names in GROUPS.items():
+    nav_items = []
+    for group_index, (group_name, source_names) in enumerate(GROUPS.items(), 1):
         cards = []
         group_items = 0
         for source_name in source_names:
@@ -421,13 +422,19 @@ def render_html(summarized: dict[str, list[dict]], report: DigestReport, now: da
                 )
 
             cards.append(render_template(
-                "card.html", source_name=source_name, items=_indent("\n".join(items_html), 4),
+                "card.html", source_name=source_name, count=len(items), items=_indent("\n".join(items_html), 4),
             ))
 
         if cards:
             total_items += group_items
+            # グループ名は日本語なので、ページ内リンクのアンカーは順番から作る
+            group_id = f"group-{group_index}"
             sections.append(render_template(
-                "section.html", group_name=group_name, count=group_items, cards=_indent("\n".join(cards), 4),
+                "section.html", group_id=group_id, group_name=group_name, count=group_items,
+                cards=_indent("\n".join(cards), 4),
+            ))
+            nav_items.append(render_template(
+                "group_nav_item.html", group_id=group_id, group_name=group_name, count=group_items,
             ))
 
     status_html = render_template("lede_status_ok.html") if report.status == "ok" else ""
@@ -442,6 +449,7 @@ def render_html(summarized: dict[str, list[dict]], report: DigestReport, now: da
         style=_indent(STYLE.removesuffix("\n"), 4),
         banner=_indent(banner_html, 4),
         lede=_indent(lede_html, 4),
+        group_nav=_indent("\n".join(nav_items), 6),
         sections=_indent("\n".join(sections), 4),
     )
 
