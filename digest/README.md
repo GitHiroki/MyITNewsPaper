@@ -6,6 +6,7 @@ MyITNewsPaper のダイジェストを作る TypeScript のコード。GitHub Ac
 |---|---|
 | `src/fetch_news.ts` | ニュースの取得（GitHub Trending と各 RSS フィード） |
 | `src/feed.ts` | RSS 2.0 / RSS 1.0（RDF）/ Atom の解析と文字コードの判定 |
+| `src/score.ts` | Jev による記事の採点と、ソースごとに残す記事の選別 |
 
 ## 動かし方
 
