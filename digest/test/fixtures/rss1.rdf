@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/" xml:lang="ja">
+  <channel rdf:about="https://xtech.example.jp/">
+    <title>日経クロステック（テスト）</title>
+    <link>https://xtech.example.jp/</link>
+    <description>RSS 1.0 fixture</description>
+    <items>
+      <rdf:Seq>
+        <rdf:li rdf:resource="https://xtech.example.jp/atcl/1/"/>
+        <rdf:li rdf:resource="https://xtech.example.jp/atcl/2/"/>
+      </rdf:Seq>
+    </items>
+  </channel>
+  <item rdf:about="https://xtech.example.jp/atcl/1/">
+    <title>生成AIの最新動向 &amp; 活用事例</title>
+    <link>https://xtech.example.jp/atcl/1/</link>
+    <description>RDF の記事概要です。</description>
+    <dc:subject>AI</dc:subject>
+    <dc:date>2026-12-11T09:00:00+09:00</dc:date>
+  </item>
+  <item rdf:about="https://xtech.example.jp/atcl/2/">
+    <title>技術評論社の記事</title>
+    <link>https://xtech.example.jp/atcl/2/</link>
+    <dc:creator>gihyo</dc:creator>
+    <dc:date>2026-12-11T10:30:00+09:00</dc:date>
+  </item>
+</rdf:RDF>

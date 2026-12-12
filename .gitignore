@@ -16,3 +16,5 @@ archive/
 
 # Claude Code
 CLAUDE.md
+# TypeScript 版（digest/）
+node_modules/
