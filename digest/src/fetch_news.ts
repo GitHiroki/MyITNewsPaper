@@ -5,7 +5,7 @@
 
 import { Parser } from "htmlparser2";
 import { decodeFeed, parseFeedText, resolveLink } from "./feed.ts";
-import { headChars } from "./pyformat.ts";
+import { headChars } from "./format/text.ts";
 
 export interface Article {
   source: string;

@@ -7,7 +7,8 @@
  */
 
 import { readFileSync } from "node:fs";
-import { escapeHtml, pyRepr } from "./pyformat.ts";
+import { escapeHtml } from "./format/html_text.ts";
+import { formatLiteral } from "./format/literal.ts";
 import { type DigestItem, DigestReport, GROUPS, type SummarizeDeps, summarizeAll } from "./summarize.ts";
 import type { ScoredArticle } from "./score.ts";
 
@@ -43,7 +44,7 @@ export function renderTemplate(name: string, values: Record<string, string | num
   const missing = [...used].filter((k) => !given.includes(k)).sort();
   const extra = given.filter((k) => !used.has(k)).sort();
   if (missing.length || extra.length) {
-    throw new Error(`${name}: 渡し忘れ ${pyRepr(missing)} / 余分 ${pyRepr(extra)}`);
+    throw new Error(`${name}: 渡し忘れ ${formatLiteral(missing)} / 余分 ${formatLiteral(extra)}`);
   }
   return text.replace(PLACEHOLDER, (_, key: string) => String(values[key]));
 }

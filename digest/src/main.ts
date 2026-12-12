@@ -17,7 +17,8 @@ import * as archive from "./archive.ts";
 import { type News, fetchAllNews } from "./fetch_news.ts";
 import { STYLE, renderHtml } from "./render.ts";
 import * as score from "./score.ts";
-import { formatFixed, squeezeSpaces } from "./pyformat.ts";
+import { formatFixed } from "./format/number_format.ts";
+import { squeezeSpaces } from "./format/text.ts";
 import { type ClaudeClient, type DigestReport, type Sleep, summarizeAll } from "./summarize.ts";
 
 // Cloudflare にはこのディレクトリだけを公開する（ソース一式を配信しないため）

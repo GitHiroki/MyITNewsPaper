@@ -9,7 +9,11 @@
  */
 
 import Anthropic from "@anthropic-ai/sdk";
-import { PyError, headChars, plainText, pyJsonLoads, pyRepr, pyStr, pyStrip } from "./pyformat.ts";
+import { plainText } from "./format/html_text.ts";
+import { parseJson } from "./format/json.ts";
+import { formatLiteral, toText } from "./format/literal.ts";
+import { NamedError } from "./format/named_error.ts";
+import { headChars, trimSpaces } from "./format/text.ts";
 import type { ScoredArticle } from "./score.ts";
 
 export const MAX_ATTEMPTS = 3; // 一時的なエラー時の最大試行回数（初回 + リトライ2回）
@@ -254,9 +258,9 @@ export async function callClaude(system: string, prompt: string, maxTokens: numb
       });
       // 先頭のブロック（content[0]）の本文を使う。無ければ Python と同じ名前の例外にする
       const block = message.content[0];
-      if (block === undefined) throw new PyError("IndexError", "list index out of range");
-      if (typeof block.text !== "string") throw new PyError("AttributeError", `'${block.type}' block has no attribute 'text'`);
-      return pyStrip(block.text);
+      if (block === undefined) throw new NamedError("IndexError", "list index out of range");
+      if (typeof block.text !== "string") throw new NamedError("AttributeError", `'${block.type}' block has no attribute 'text'`);
+      return trimSpaces(block.text);
     } catch (e) {
       const reason = fatalReason(e);
       if (reason) throw new FatalSummaryError(reason, errorText(e));
@@ -277,16 +281,16 @@ export function parseResponse(raw: string): DigestItem[] {
   if (raw.startsWith("```")) raw = raw.split("\n").slice(1).join("\n");
   if (raw.endsWith("```")) raw = raw.split("\n").slice(0, -1).join("\n");
 
-  const data = pyJsonLoads(raw);
-  if (!Array.isArray(data) || !data.length) throw new PyError("ValueError", "JSON配列ではないか、要素が空です");
+  const data = parseJson(raw);
+  if (!Array.isArray(data) || !data.length) throw new NamedError("ValueError", "JSON配列ではないか、要素が空です");
 
   return data.map((item) => {
-    if (!(item instanceof Map)) throw new PyError("ValueError", "配列要素がオブジェクトではありません");
+    if (!(item instanceof Map)) throw new NamedError("ValueError", "配列要素がオブジェクトではありません");
     const missing = REQUIRED_KEYS.filter((k) => !item.has(k));
     // Python の KeyError は文字列にすると引数の repr になる
-    if (missing.length) throw new PyError("KeyError", pyRepr(`必須キー欠落: ${missing.join(", ")}`));
+    if (missing.length) throw new NamedError("KeyError", formatLiteral(`必須キー欠落: ${missing.join(", ")}`));
     // 値は Python の str() と同じく文字列にする（数値や null が来ても落とさない）
-    return { title_ja: pyStr(item.get("title_ja")!), url: pyStr(item.get("url")!), summary: pyStr(item.get("summary")!) };
+    return { title_ja: toText(item.get("title_ja")!), url: toText(item.get("url")!), summary: toText(item.get("summary")!) };
   });
 }
 
