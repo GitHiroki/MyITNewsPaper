@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "date": "2026-12-12",
+  "generated_at": "2026-12-12T06:37:00+09:00",
+  "status": "fatal",
+  "reason": "APIクレジット残高不足",
+  "jev": {
+    "status": "ok",
+    "model": "jev-latest",
+    "min_score": 2.0
+  },
+  "sources": [
+    {
+      "name": "Hacker News",
+      "group": "技術",
+      "summary_status": "ok",
+      "reason": "",
+      "articles": [
+        {
+          "title": "Story",
+          "title_ja": "話",
+          "url": "https://hn.example/1",
+          "summary": "要約\n\"引用\"",
+          "published": "Fri, 11 Dec 2026",
+          "jev_score": 3.0
+        },
+        {
+          "title": null,
+          "title_ja": "別",
+          "url": "https://hn.example/x",
+          "summary": "",
+          "published": null,
+          "jev_score": null
+        }
+      ]
+    },
+    {
+      "name": "dev.to",
+      "group": "技術",
+      "summary_status": "failed",
+      "reason": "APIクレジット残高不足",
+      "articles": [
+        {
+          "title": "Dev",
+          "title_ja": "Dev",
+          "url": "https://dev.to/1",
+          "summary": "",
+          "published": null,
+          "jev_score": 2.5
+        }
+      ]
+    },
+    {
+      "name": "ITmedia",
+      "group": "国内IT・ビジネス",
+      "summary_status": "skipped",
+      "reason": "致命的エラーのため未実行",
+      "articles": [
+        {
+          "title": "国内",
+          "title_ja": "国内",
+          "url": "https://it.example/1",
+          "summary": "",
+          "published": null,
+          "jev_score": null
+        }
+      ]
+    }
+  ]
+}

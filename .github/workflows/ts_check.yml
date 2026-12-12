@@ -7,6 +7,8 @@ name: TS Check
 #     TS 版の両方に通して結果を比べる（#49）
 #   - 選別の比較: 決まった入力と Jev の応答の表（digest/compare/score_fixture.json）を Python 版（score.py）と
 #     TS 版の両方に通して結果を比べる。Jev は呼ばない（#50）
+#   - 要約・HTML・過去分の比較: 決まった入力と決まった Claude の応答（偽物）を Python 版（main.py）と
+#     TS 版（main.ts）の両方に通し、書き出したものをバイト単位で比べる（#51）
 on:
   pull_request:
     paths:
@@ -14,6 +16,10 @@ on:
       - "fetch_news.py"
       - "score.py"
       - "interests.md"
+      - "summarize.py"
+      - "archive.py"
+      - "main.py"
+      - "templates/**"
       - "requirements.txt"
       - ".github/workflows/ts_check.yml"
   workflow_dispatch:
@@ -81,3 +87,14 @@ jobs:
       - name: Compare scores
         if: ${{ !cancelled() && steps.score.outcome == 'success' }}
         run: node compare/diff_score.ts "$RUNNER_TEMP/score_py.json" "$RUNNER_TEMP/score_ts.json"
+
+      # 取得の比較が違いで落ちても、こちらの比較は別に確かめる
+      - name: Summarize with Python and TS
+        if: ${{ !cancelled() }}
+        run: |
+          python -I compare/summarize_py.py "$GITHUB_WORKSPACE" compare/fixtures/summarize_input.json "$RUNNER_TEMP/summarize_py"
+          node compare/summarize_ts.ts compare/fixtures/summarize_input.json "$RUNNER_TEMP/summarize_ts"
+
+      - name: Compare summarize
+        if: ${{ !cancelled() }}
+        run: node compare/diff_summarize.ts "$RUNNER_TEMP/summarize_py" "$RUNNER_TEMP/summarize_ts"
