@@ -1,21 +1,29 @@
 /**
  * pyformat.ts
- * 文字列・数値・JSON を、これまでの Python 版と同じ書式で扱うための小さな道具。
+ * 文字列・数値・JSON を Python の組み込み関数と同じ決まりで扱うための、各モジュールで共有する小さな道具。
  *
- * 保存済みの過去分（archive/*.json）やページの HTML は Python 版が書き出した形をそのまま引き継ぐので、
- * 書式の細部（小数の書き方、空白の扱い、JSON の字下げ）をここで Python に合わせている。
+ * 保存済みの過去分（archive/*.json）やページの HTML、Step Summary の書式は、これまでに書き出してきた形を
+ * そのまま引き継ぐ。そのため書式の細部（小数の書き方、空白の扱い、文字参照、JSON の字下げ）は
+ * ここで Python と同じ結果になるようにそろえている。
  */
 
 import { decodeHTML } from "entities";
+
+// ===== 空白と文字列 =====
 
 // Python の str.split() / str.strip() が空白として扱う文字（str.isspace() が真になる文字）
 const PY_SPACE = "\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
 const PY_SPACE_RUN = new RegExp(`[${PY_SPACE}]+`);
 const PY_STRIP = new RegExp(`^[${PY_SPACE}]+|[${PY_SPACE}]+$`, "g");
 
+/** Python の str.split()（引数なし）と同じく、空白で区切って空の要素を捨てる */
+export function pySplit(text: string): string[] {
+  return text.split(PY_SPACE_RUN).filter(Boolean);
+}
+
 /** Python の " ".join(text.split()) と同じく、空白の並びを1つの空白にまとめて前後の空白を除く */
 export function squeezeSpaces(text: string): string {
-  return text.split(PY_SPACE_RUN).filter(Boolean).join(" ");
+  return pySplit(text).join(" ");
 }
 
 /** Python の str.strip() と同じく、前後の空白を除く */
@@ -28,6 +36,8 @@ export function headChars(s: string, n: number): string {
   const chars = Array.from(s);
   return chars.length <= n ? s : chars.slice(0, n).join("");
 }
+
+// ===== HTML の文字参照 =====
 
 /** Python の html.escape(s, quote=True) と同じく、& < > " ' を文字参照にする */
 export function escapeHtml(s: string): string {
@@ -81,6 +91,8 @@ export function plainText(text: string): string {
   return squeezeSpaces(unescapeHtml(text.replace(/<[^>]+>/g, " ")));
 }
 
+// ===== 数値の書式と読み取り =====
+
 /** Python の repr(float) と同じ書き方で小数を文字列にする（2 → "2.0"、0.00001 → "1e-05"） */
 export function pyFloatRepr(x: number): string {
   if (Number.isNaN(x)) return "nan";
@@ -101,12 +113,90 @@ export function pyFloatRepr(x: number): string {
   return `${sign}${digits.slice(0, exp + 1)}.${digits.slice(exp + 1)}`;
 }
 
-/** Python の例外と同じ名前を持つエラー（理由の文字列に型名を載せるため） */
+/** double の値を「整数の仮数 × 2 の指数」に分ける（丸めを正確に計算するため） */
+function decompose(x: number): { mant: bigint; exp: number } {
+  const view = new DataView(new ArrayBuffer(8));
+  view.setFloat64(0, Math.abs(x));
+  const bits = view.getBigUint64(0);
+  const expBits = Number((bits >> 52n) & 0x7ffn);
+  const frac = bits & ((1n << 52n) - 1n);
+  return expBits === 0 ? { mant: frac, exp: -1074 } : { mant: frac | (1n << 52n), exp: expBits - 1075 };
+}
+
+/**
+ * Python の f"{x:.Nf}" と同じ文字列にする。
+ * toFixed は真ん中ちょうどの値を大きいほうへ丸め、1e21 以上では指数表記になるため、
+ * 二進の値をそのまま 10 進に直して偶数丸めする。
+ */
+export function formatFixed(x: number, digits: number): string {
+  if (Number.isNaN(x)) return "nan";
+  if (!Number.isFinite(x)) return x < 0 ? "-inf" : "inf";
+  const negative = x < 0 || Object.is(x, -0);
+  const { mant, exp } = decompose(x);
+  const scaled = mant * 10n ** BigInt(digits);
+  let q: bigint;
+  if (exp >= 0) {
+    q = scaled << BigInt(exp);
+  } else {
+    const denom = 1n << BigInt(-exp);
+    q = scaled / denom;
+    const twice = (scaled % denom) * 2n;
+    if (twice > denom || (twice === denom && q % 2n === 1n)) q += 1n;
+  }
+  let s = q.toString();
+  if (digits > 0) {
+    s = s.padStart(digits + 1, "0");
+    s = `${s.slice(0, -digits)}.${s.slice(-digits)}`;
+  }
+  return (negative ? "-" : "") + s;
+}
+
+/** Python の f"{n:,}" と同じく、整数部に 3 桁ごとのカンマを入れる */
+export function formatThousands(n: number): string {
+  const [intPart, rest] = Number.isInteger(n) ? [BigInt(n).toString(), ""] : splitNumber(String(n));
+  const sign = intPart.startsWith("-") ? "-" : "";
+  const digits = sign ? intPart.slice(1) : intPart;
+  return sign + digits.replace(/\B(?=(\d{3})+$)/g, ",") + rest;
+}
+
+function splitNumber(s: string): [string, string] {
+  const m = s.match(/^(-?\d+)(.*)$/);
+  return m ? [m[1]!, m[2]!] : [s, ""];
+}
+
+/** Python の例外と同じ名前を持つエラー（ログや理由の文字列に型名を載せるため） */
 export class PyError extends Error {
-  constructor(name: string, message: string) {
+  constructor(name: string, message = "") {
     super(message);
     this.name = name;
   }
+}
+
+/** float() と int() が前後から除く空白（str.split() と違い、ASCII の \x1c〜\x1f は除かない） */
+const PY_NUM_SPACE = "\\t\\n\\v\\f\\r \\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
+const PY_NUM_STRIP = new RegExp(`^[${PY_NUM_SPACE}]+|[${PY_NUM_SPACE}]+$`, "g");
+const PY_DIGITS = "\\d(?:_?\\d)*";
+const PY_FLOAT_RE = new RegExp(`^[+-]?(?:${PY_DIGITS}(?:\\.(?:${PY_DIGITS})?)?|\\.${PY_DIGITS})(?:[eE][+-]?${PY_DIGITS})?$`);
+const PY_SPECIAL_FLOAT_RE = /^([+-]?)(inf|infinity|nan)$/i;
+const PY_INT_RE = new RegExp(`^[+-]?${PY_DIGITS}$`);
+
+/** Python の float(文字列) と同じく数値に直す。直せなければ ValueError という名前の例外を投げる */
+export function parsePyFloat(text: string): number {
+  const s = text.replace(PY_NUM_STRIP, "");
+  if (PY_FLOAT_RE.test(s)) return Number(s.replaceAll("_", ""));
+  const special = s.match(PY_SPECIAL_FLOAT_RE);
+  if (special) {
+    if (special[2]!.toLowerCase() === "nan") return NaN;
+    return special[1] === "-" ? -Infinity : Infinity;
+  }
+  throw new PyError("ValueError", `could not convert string to float: '${text}'`);
+}
+
+/** Python の int(文字列) と同じく整数に直す。直せなければ ValueError という名前の例外を投げる */
+export function parsePyInt(text: string): number {
+  const s = text.replace(PY_NUM_STRIP, "");
+  if (!PY_INT_RE.test(s)) throw new PyError("ValueError", `invalid literal for int() with base 10: '${text}'`);
+  return parseInt(s.replaceAll("_", ""), 10);
 }
 
 // ===== Python の json.loads と同じ規則で読む JSON =====

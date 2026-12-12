@@ -41,7 +41,7 @@ export class FatalSummaryError extends Error {
   }
 }
 
-/** Claude API に送る内容。キーの並びは Python 版の messages.create の引数と同じ */
+/** Claude API に送る内容（Anthropic SDK の messages.create に渡す引数） */
 export interface ClaudeRequest {
   model: string;
   max_tokens: number;
@@ -51,7 +51,7 @@ export interface ClaudeRequest {
 
 /**
  * Claude API を呼ぶクライアント。本番では Anthropic SDK のクライアントを使い、
- * テストや比較用のスクリプトでは決まった応答を返す偽物に差し替える。
+ * テストやデザインプレビューのスクリプトでは決まった応答を返す偽物に差し替える。
  */
 export interface ClaudeClient {
   messages: {
@@ -78,7 +78,7 @@ export function getClient(): ClaudeClient {
   if (client === null) {
     const apiKey = process.env.ANTHROPIC_API_KEY;
     if (!apiKey) throw new FatalSummaryError("ANTHROPIC_API_KEY が未設定");
-    // Python 版と同じく SDK 既定の再試行（2回）を残し、その外側で callClaude が最大3回呼ぶ
+    // SDK 既定の再試行（2回）は残し、その外側で callClaude が最大3回呼ぶ
     client = new Anthropic({ apiKey });
   }
   return client;
@@ -192,7 +192,7 @@ function errorText(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
 
-/** Python 版の anthropic パッケージが同じ HTTP ステータスに使う例外の名前 */
+/** Python の anthropic パッケージが同じ HTTP ステータスに使う例外の名前（これまでの記録に残っている名前） */
 const PY_STATUS_ERROR_NAMES: Record<number, string> = {
   400: "BadRequestError",
   401: "AuthenticationError",
@@ -209,7 +209,7 @@ const PY_STATUS_ERROR_NAMES: Record<number, string> = {
 
 /**
  * 失敗の理由に載せる例外の型名。これまでの記録と同じ名前になるよう、
- * API のエラーは Python 版の anthropic パッケージの例外名に合わせる。
+ * API のエラーは Python の anthropic パッケージの例外名に合わせる。
  */
 export function errorTypeName(e: unknown): string {
   if (e instanceof Anthropic.APIConnectionTimeoutError) return "APITimeoutError";
@@ -252,7 +252,7 @@ export async function callClaude(system: string, prompt: string, maxTokens: numb
         messages: [{ role: "user", content: prompt }],
         system,
       });
-      // Python 版の message.content[0].text と同じく、先頭のブロックの本文を使う
+      // 先頭のブロック（content[0]）の本文を使う。無ければ Python と同じ名前の例外にする
       const block = message.content[0];
       if (block === undefined) throw new PyError("IndexError", "list index out of range");
       if (typeof block.text !== "string") throw new PyError("AttributeError", `'${block.type}' block has no attribute 'text'`);

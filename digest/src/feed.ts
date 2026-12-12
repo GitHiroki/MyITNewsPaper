@@ -2,8 +2,8 @@
  * feed.ts
  * RSS 2.0 / RSS 1.0（RDF）/ Atom を解析して記事の一覧を返す。
  *
- * Python 版は feedparser を使っている。ここでは fetch_news.py が読む項目
- * （title / link / summary / published）だけを、feedparser と同じ決まりで取り出す。
+ * 取り出すのは fetch_news.ts が使う項目（title / link / summary / published）だけで、
+ * これまで使ってきた Python の feedparser と同じ決まりで取り出す（同じフィードから同じ記事が並ぶようにするため）。
  *   - summary: feedparser は要素を出てきた順に読み、最初に出てきた概要（description、Atom の summary、
  *     media:description など）か本文（content:encoded、Atom の content）を summary にする。
  *     2つ目以降は content 扱いになって summary を変えない。このため、要素の順番を保ったまま解析する

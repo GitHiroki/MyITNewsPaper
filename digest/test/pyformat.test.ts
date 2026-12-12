@@ -1,5 +1,5 @@
 /**
- * pyformat.ts のテスト（Python と同じ書式の小数・空白・文字参照・JSON）
+ * pyformat.ts のテスト（Python と同じ書式の小数・数の読み取り・空白・文字参照・JSON）
  * 期待値はどれも Python 3.12 で同じ入力を処理した結果
  */
 
@@ -7,12 +7,17 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   escapeHtml,
+  formatFixed,
+  formatThousands,
   headChars,
+  parsePyFloat,
+  parsePyInt,
   plainText,
   pyFloatRepr,
   pyJsonDumps,
   pyJsonLoads,
   pyRepr,
+  pySplit,
   pyStr,
   pyStrip,
   squeezeSpaces,
@@ -49,7 +54,12 @@ describe("pyFloatRepr（Python の repr(float) と同じ書き方）", () => {
   });
 });
 
-describe("squeezeSpaces / pyStrip（Python と同じ空白の扱い）", () => {
+describe("pySplit / squeezeSpaces / pyStrip（Python と同じ空白の扱い）", () => {
+  it("正常系: pySplit に \\x1c や全角空白を含む文字列を渡したとき、Python の str.split() と同じく区切りとして扱われ、ゼロ幅スペース（\\u200b）は区切りにならないこと", () => {
+    assert.deepEqual(pySplit("a\x1cb\u3000c\u200bd"), ["a", "b", "c\u200bd"]);
+    assert.deepEqual(pySplit(" \t\n "), []);
+  });
+
   it("正常系: 全角空白・改行・タブが並ぶとき、1つの空白にまとめられ、前後の空白が除かれること", () => {
     assert.equal(squeezeSpaces(" a　　b\n\tc  "), "a b c");
   });
@@ -77,10 +87,55 @@ describe("escapeHtml / unescapeHtml / plainText（文字参照）", () => {
 
   it("境界値: unescapeHtml に特殊な番号を渡したとき、0x80〜0x9f は Windows-1252 の文字に、0・範囲外・サロゲートは置換文字（�）になり、制御文字と非文字は捨てられること", () => {
     assert.equal(unescapeHtml("&#128;&#0;&#x110000;&#xD800;&#1;&#x7f;&#xfffe;&#11;"), "€���");
+    assert.equal(unescapeHtml("a&#1;b&#x80;c&#xFFFE;d&#xD800;e"), "ab€cd�e");
   });
 
   it("正常系: plainText にタグと文字参照を含む HTML を渡したとき、タグが空白になり、文字参照が戻り、1行にまとめられること", () => {
     assert.equal(plainText("<p>型を  使って</p>\n<b>&lt;T&gt;</b>&hellip;"), "型を 使って <T> …");
+    assert.equal(plainText("<p>Hello<br/>world</p>\n\n&amp;&nbsp;more &lt;b&gt;"), "Hello world & more <b>");
+  });
+});
+
+describe("formatFixed・formatThousands（Python の書式と同じ数値の文字列）", () => {
+  it("正常系: 丸める桁のちょうど真ん中の値のとき、Python と同じく偶数のほうへ丸められ（2.125 は 2.12）、二進で真ん中より小さい 2.675 は切り下げられること", () => {
+    assert.equal(formatFixed(2.125, 2), "2.12");
+    assert.equal(formatFixed(3.375, 2), "3.38");
+    assert.equal(formatFixed(2.5, 0), "2");
+    assert.equal(formatFixed(240, 0), "240");
+    // 2.675 は二進では 2.67499… なので切り下がる
+    assert.equal(formatFixed(2.675, 2), "2.67");
+  });
+
+  it("境界値: 負のゼロ、ごく小さな負の数、大きな数、無限大、NaN のとき、Python と同じく『-0.00』『inf』『nan』などの形になること", () => {
+    assert.equal(formatFixed(-0, 2), "-0.00");
+    assert.equal(formatFixed(-0.001, 2), "-0.00");
+    assert.equal(formatFixed(1e21, 2), "1000000000000000000000.00");
+    assert.equal(formatFixed(Infinity, 2), "inf");
+    assert.equal(formatFixed(NaN, 2), "nan");
+  });
+
+  it("正常系: 整数を渡したとき、3桁ごとにカンマが入り、3桁以下の数や負の数も正しく表示されること", () => {
+    assert.equal(formatThousands(0), "0");
+    assert.equal(formatThousands(999), "999");
+    assert.equal(formatThousands(1234567), "1,234,567");
+    assert.equal(formatThousands(-1000), "-1,000");
+  });
+});
+
+describe("parsePyFloat・parsePyInt（Python の float() と int() と同じ数の読み取り）", () => {
+  it("正常系: 前後の空白、区切りの _、指数表記、inf や nan が書かれているとき、Python の float() と int() と同じ数として読めること", () => {
+    assert.equal(parsePyFloat(" 1_000.5e1\n"), 10005);
+    assert.equal(parsePyFloat("\u3000.5"), 0.5);
+    assert.equal(parsePyFloat("-Infinity"), -Infinity);
+    assert.ok(Number.isNaN(parsePyFloat("NaN")));
+    assert.equal(parsePyInt(" +4_2\t"), 42);
+  });
+
+  it("異常系: 空文字、16進数、前後の \\x1c、整数でない小数のとき、ValueError という名前の例外が投げられること", () => {
+    assert.throws(() => parsePyFloat(""), { name: "ValueError", message: "could not convert string to float: ''" });
+    assert.throws(() => parsePyFloat("0x1"), { name: "ValueError" });
+    assert.throws(() => parsePyFloat("\x1c1"), { name: "ValueError" });
+    assert.throws(() => parsePyInt("1.0"), { name: "ValueError", message: "invalid literal for int() with base 10: '1.0'" });
   });
 });
 

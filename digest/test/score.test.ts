@@ -15,12 +15,9 @@ import {
   apiKey,
   buildRequest,
   enabled,
-  formatFixed,
-  formatThousands,
   loadProfile,
   mdLink,
   parseJevResponse,
-  plain,
   rankAndTrim,
   responseText,
   settingsFromEnv,
@@ -147,7 +144,7 @@ describe("apiKey・enabled（API キーの読み取り）", () => {
 });
 
 describe("settingsFromEnv（環境変数からの設定）", () => {
-  it("正常系: 環境変数が何も無いとき、URL・モデル・残す件数・閾値・予算が score.py と同じ既定値になること", () => {
+  it("正常系: 環境変数が何も無いとき、URL・モデル・残す件数・閾値・予算が既定値になること", () => {
     assert.deepEqual(settingsFromEnv({}), {
       url: "https://api.typesafe.ai/v1/systemone",
       model: "jev-latest",
@@ -528,49 +525,16 @@ describe("responseText（応答本文の文字コード）", () => {
   });
 });
 
-describe("plain・buildRequest（概要の抜粋）", () => {
-  it("正常系: 概要に HTML のタグ、実体参照、連続した空白があるとき、タグは空白に、実体参照は文字に戻り、空白が1つにまとまること", () => {
-    assert.equal(plain("<p>Hello<br/>world</p>\n\n&amp;&nbsp;more &lt;b&gt;"), "Hello world & more <b>");
-  });
-
-  it("正常系: 制御文字や文字でない番号の数値参照があるとき、Python の html.unescape と同じく消えるか置き換わり、0x80 台は Windows-1252 の文字として読まれること", () => {
-    assert.equal(plain("a&#1;b&#x80;c&#xFFFE;d&#xD800;e"), "ab€cd�e");
-  });
-
-  it("正常系: \\x1c や全角空白があるとき、Python の str.split() と同じく区切りとして扱われ、ゼロ幅スペースは区切りにならないこと", () => {
-    assert.equal(plain("a\x1cb　c​d"), "a b c​d");
+describe("buildRequest（概要の抜粋）", () => {
+  it("正常系: 概要に HTML のタグ、実体参照、連続した空白があるとき、タグは空白に、実体参照は文字に戻り、空白が1つにまとまった文が excerpt に入ること", () => {
+    const body = buildRequest(article("S", "t", "<p>Hello<br/>world</p>\n\n&amp;&nbsp;more &lt;b&gt;"), "p", "m") as { state: { excerpt: string } };
+    assert.equal(body.state.excerpt, "Hello world & more <b>");
   });
 
   it("境界値: 概要が500文字を超えるとき、絵文字も1文字と数えて500文字で切られること", () => {
     const body = buildRequest(article("S", "t", "😀".repeat(600)), "p", "m") as { state: { excerpt: string } };
     assert.equal(Array.from(body.state.excerpt).length, 500);
     assert.equal(body.state.excerpt, "😀".repeat(500));
-  });
-});
-
-describe("formatFixed・formatThousands（Python の書式と同じ数値の文字列）", () => {
-  it("正常系: 丸める桁のちょうど真ん中の値のとき、Python と同じく偶数のほうへ丸められ（2.125 は 2.12）、二進で真ん中より小さい 2.675 は切り下げられること", () => {
-    assert.equal(formatFixed(2.125, 2), "2.12");
-    assert.equal(formatFixed(3.375, 2), "3.38");
-    assert.equal(formatFixed(2.5, 0), "2");
-    assert.equal(formatFixed(240, 0), "240");
-    // 2.675 は二進では 2.67499… なので切り下がる
-    assert.equal(formatFixed(2.675, 2), "2.67");
-  });
-
-  it("境界値: 負のゼロ、ごく小さな負の数、大きな数、無限大、NaN のとき、Python と同じく『-0.00』『inf』『nan』などの形になること", () => {
-    assert.equal(formatFixed(-0, 2), "-0.00");
-    assert.equal(formatFixed(-0.001, 2), "-0.00");
-    assert.equal(formatFixed(1e21, 2), "1000000000000000000000.00");
-    assert.equal(formatFixed(Infinity, 2), "inf");
-    assert.equal(formatFixed(NaN, 2), "nan");
-  });
-
-  it("正常系: 整数を渡したとき、3桁ごとにカンマが入り、3桁以下の数や負の数も正しく表示されること", () => {
-    assert.equal(formatThousands(0), "0");
-    assert.equal(formatThousands(999), "999");
-    assert.equal(formatThousands(1234567), "1,234,567");
-    assert.equal(formatThousands(-1000), "-1,000");
   });
 });
 

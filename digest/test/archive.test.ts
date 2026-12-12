@@ -1,6 +1,6 @@
 /**
  * archive.ts のテスト（過去分の記録の組み立てと、JSON の書き方）
- * fixtures/archive_record.json は、同じ入力をこれまでの Python 版に通して書き出した JSON
+ * fixtures/archive_record.json は、このテストと同じ入力を、これまで保存してきた過去分と同じ形式で書き出した JSON（期待値）
  */
 
 import { describe, it } from "node:test";
@@ -84,7 +84,7 @@ describe("buildRecord（過去分の記録）", () => {
 });
 
 describe("recordJson（過去分の JSON の書き方）", () => {
-  it("正常系: Python 版が書き出した JSON とバイト単位で一致し、スコアと閾値が 3.0・2.0 のように小数で書かれること", () => {
+  it("正常系: これまでの形式で書き出した JSON（fixtures/archive_record.json）とバイト単位で一致し、スコアと閾値が 3.0・2.0 のように小数で書かれること", () => {
     const expected = readFileSync(new URL("./fixtures/archive_record.json", import.meta.url), "utf-8");
     const json = recordJson(buildRecord(news, summarized, report, scoreReport("ok"), NOW));
     assert.equal(json, expected);

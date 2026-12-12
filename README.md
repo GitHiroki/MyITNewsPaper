@@ -74,7 +74,7 @@ summary を3〜4文（何の話か／要点／誰に関係するか）で書か�
 ### 通知時間を変える
 
 毎朝の起動は GitHub の `schedule` ではなく、Cloudflare Workers の Cron Trigger（Worker 名 `myitnewspaper-cron`）から
-`morning_digest.yml` を `workflow_dispatch` で呼んでいる（GitHub の `schedule` は数時間遅れるため。#33）。
+`morning_digest.yml` を `workflow_dispatch` で呼んでいる（GitHub の `schedule` は数時間遅れるため）。
 時刻を変えるときは、Cloudflare ダッシュボードでこの Worker の Cron Trigger を変える。cron は UTC で書く。
 
 ```text
@@ -82,7 +82,7 @@ summary を3〜4文（何の話か／要点／誰に関係するか）で書か�
 0 23 * * *
 ```
 
-Worker のコードと設定手順は #33 にある。
+この Worker のコードと設定手順はリポジトリには置かず、GitHub の Issue に残してある。
 
 
 
@@ -135,7 +135,7 @@ Cloudflare Workers で `https://itnewspaper.dassimen.dev/` に公開している
 `templates/style.css` に CSS 変数としてまとめてあります。
 ページの HTML は `templates/*.html` にあり、`digest/src/render.ts` が `{{name}}` の部分に値を差し込んで組み立てます。
 
-- レイアウトはグループ別のカード（#41 案3「カード整え」）。ヘッダーは白地に下 2px の青い線
+- レイアウトはグループ別のカード。ヘッダーは白地に下 2px の青い線
 - キーカラーは Blue-900 `#0017c1`（ダークでは `#9db4ff`）。リンクはキーカラー、ホバーで下線
 - ライト／ダークは OS の設定に合わせて切り替わる
 - 書体は Noto Sans JP に統一

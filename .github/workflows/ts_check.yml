@@ -1,27 +1,15 @@
 name: TS Check
 
-# TypeScript 版（digest/、#45）の確認。毎朝のダイジェスト（morning_digest.yml）とは別で、
+# ダイジェスト生成のコード（digest/）の確認。毎朝のダイジェスト（morning_digest.yml）とは別で、
 # シークレットは使わない。
-#   - 型チェックとテスト
-#   - 毎朝と同じコマンドで、キー無しのまま1日分を作り通せるか
-#   - 取得の比較: 各ソースの応答を一度だけ取得して保存し、同じ中身を Python 版（fetch_news.py）と
-#     TS 版の両方に通して結果を比べる（#49）
-#   - 選別の比較: 決まった入力と Jev の応答の表（digest/compare/score_fixture.json）を Python 版（score.py）と
-#     TS 版の両方に通して結果を比べる。Jev は呼ばない（#50）
-#   - 要約・HTML・過去分の比較: 決まった入力と決まった Claude の応答（偽物）を Python 版（main.py）と
-#     TS 版（main.ts）の両方に通し、書き出したものをバイト単位で比べる（#51）
+#   - 型チェックとテスト（保存したフィードと偽の Claude を使い、ネットワークには出ない）
+#   - 毎朝と同じコマンドで、API キー無しのまま1日分を作り通せるか
 on:
   pull_request:
     paths:
       - "digest/**"
-      - "fetch_news.py"
-      - "score.py"
       - "interests.md"
-      - "summarize.py"
-      - "archive.py"
-      - "main.py"
       - "templates/**"
-      - "requirements.txt"
       - ".github/workflows/ts_check.yml"
       - ".github/workflows/morning_digest.yml"
   workflow_dispatch:
@@ -36,9 +24,6 @@ jobs:
     defaults:
       run:
         working-directory: digest
-    env:
-      # 比べる記事を増やすため、Jev で選別するときと同じ件数を取る
-      FETCH_PER_SOURCE: "12"
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -80,45 +65,3 @@ jobs:
           grep -qx 'status=fatal' "$GITHUB_OUTPUT"
           grep -qx 'reason=ANTHROPIC_API_KEY が未設定' "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-
-      - name: Install Python dependencies
-        run: pip install -r ../requirements.txt
-
-      - name: Save feeds
-        run: node compare/save_feeds.ts "$RUNNER_TEMP/feeds"
-
-      - name: Fetch with Python and TS
-        run: |
-          python -I compare/fetch_py.py "$GITHUB_WORKSPACE" "$RUNNER_TEMP/feeds" "$RUNNER_TEMP/py.json"
-          node compare/fetch_ts.ts "$RUNNER_TEMP/feeds" "$RUNNER_TEMP/ts.json"
-
-      - name: Compare
-        run: node compare/diff_fetch.ts "$RUNNER_TEMP/py.json" "$RUNNER_TEMP/ts.json"
-
-      # 取得の比較が外部のフィードの都合で落ちても、選別の比較は行う
-      - name: Score with Python and TS
-        id: score
-        if: ${{ !cancelled() }}
-        run: |
-          python -I compare/score_py.py "$GITHUB_WORKSPACE" compare/score_fixture.json "$RUNNER_TEMP/score_py.json"
-          node compare/score_ts.ts compare/score_fixture.json "$RUNNER_TEMP/score_ts.json"
-
-      - name: Compare scores
-        if: ${{ !cancelled() && steps.score.outcome == 'success' }}
-        run: node compare/diff_score.ts "$RUNNER_TEMP/score_py.json" "$RUNNER_TEMP/score_ts.json"
-
-      # 取得の比較が違いで落ちても、こちらの比較は別に確かめる
-      - name: Summarize with Python and TS
-        if: ${{ !cancelled() }}
-        run: |
-          python -I compare/summarize_py.py "$GITHUB_WORKSPACE" compare/fixtures/summarize_input.json "$RUNNER_TEMP/summarize_py"
-          node compare/summarize_ts.ts compare/fixtures/summarize_input.json "$RUNNER_TEMP/summarize_ts"
-
-      - name: Compare summarize
-        if: ${{ !cancelled() }}
-        run: node compare/diff_summarize.ts "$RUNNER_TEMP/summarize_py" "$RUNNER_TEMP/summarize_ts"
