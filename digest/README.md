@@ -11,7 +11,14 @@ MyITNewsPaper のダイジェストを作る TypeScript のコード。GitHub Ac
 | `src/summarize.ts` | Claude API による要約・翻訳、失敗時のフォールバックと再試行、結果レポート |
 | `src/render.ts` | リポジトリの `templates/` を使った1日分の HTML ページ |
 | `src/archive.ts` | 過去分として残す HTML と記事データ JSON の書き出し |
-| `src/pyformat.ts` | 各モジュールで共有する、Python の組み込み関数と同じ決まりの道具（空白の扱い、文字参照、小数の書き方と読み取り、JSON の読み書き）。過去分の JSON やページ、Step Summary の書式をこれまでどおりに保つ |
+| `src/format/` | 各モジュールで共通に使う書式の道具。過去分の JSON やページ、Step Summary の書式をこれまでと同じ形に保つ |
+| `src/format/text.ts` | 空白の扱い（区切り、まとめ、前後の除去）と、先頭 n 文字の切り出し |
+| `src/format/html_text.ts` | HTML の文字参照の書き出しと読み戻し、HTML から1行の文字列への変換 |
+| `src/format/number_format.ts` | 数値の書き方（小数の最短表記、桁を決めた小数、3桁ごとのカンマ） |
+| `src/format/number_parse.ts` | 文字列（環境変数や Jev の応答）から数値への読み取り |
+| `src/format/json.ts` | 整数と小数を区別する JSON の読み取り（要約の応答）と書き出し（過去分） |
+| `src/format/literal.ts` | 値のリテラル表記（`'abc'`、`None`、`[1, 2]`）。失敗理由やエラーのメッセージに使う |
+| `src/format/named_error.ts` | 種類の名前（`ValueError`、`KeyError` など）を持つエラー |
 
 ## 動かし方
 

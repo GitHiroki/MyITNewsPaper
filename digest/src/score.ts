@@ -16,7 +16,11 @@
 
 import { appendFileSync, readFileSync } from "node:fs";
 import type { Article } from "./fetch_news.ts";
-import { PyError, formatFixed, formatThousands, headChars, parsePyFloat, parsePyInt, plainText, pyFloatRepr } from "./pyformat.ts";
+import { plainText } from "./format/html_text.ts";
+import { NamedError } from "./format/named_error.ts";
+import { formatFixed, formatFloat, formatThousands } from "./format/number_format.ts";
+import { parseFloatText, parseIntText } from "./format/number_parse.ts";
+import { headChars } from "./format/text.ts";
 
 /** 採点を通った記事。スコアは要約後の保存（archive）まで持ち回す。採点しなかったときは無い */
 export interface ScoredArticle extends Article {
@@ -64,9 +68,9 @@ export function settingsFromEnv(env: NodeJS.ProcessEnv = process.env): ScoreSett
   return {
     url: env.JEV_BASE_URL ?? "https://api.typesafe.ai/v1/systemone",
     model: env.JEV_MODEL ?? "jev-latest",
-    keepPerSource: parsePyInt(env.KEEP_PER_SOURCE ?? "5"),
-    minScore: parsePyFloat(env.JEV_MIN_SCORE ?? "2.0"),
-    budgetSec: parsePyFloat(env.JEV_BUDGET_SEC ?? "240"),
+    keepPerSource: parseIntText(env.KEEP_PER_SOURCE ?? "5"),
+    minScore: parseFloatText(env.JEV_MIN_SCORE ?? "2.0"),
+    budgetSec: parseFloatText(env.JEV_BUDGET_SEC ?? "240"),
   };
 }
 
@@ -234,17 +238,17 @@ function isDict(v: unknown): v is Record<string, unknown> {
 
 /** Python の d[key] と同じく、辞書でなければ TypeError、キーが無ければ KeyError という名前の例外を投げる */
 function item(v: unknown, key: string): unknown {
-  if (!isDict(v)) throw new PyError("TypeError");
-  if (!Object.hasOwn(v, key)) throw new PyError("KeyError", key);
+  if (!isDict(v)) throw new NamedError("TypeError");
+  if (!Object.hasOwn(v, key)) throw new NamedError("KeyError", key);
   return v[key];
 }
 
 /** Python の float(値) と同じく、JSON の値を数値に直す */
-function toPyFloat(v: unknown): number {
+function toFloat(v: unknown): number {
   if (typeof v === "number") return v;
   if (typeof v === "boolean") return v ? 1 : 0;
-  if (typeof v === "string") return parsePyFloat(v);
-  throw new PyError("TypeError");
+  if (typeof v === "string") return parseFloatText(v);
+  throw new NamedError("TypeError");
 }
 
 /** usage のトークン数。数でなければ 0 とみなす */
@@ -266,10 +270,10 @@ export function parseJevResponse(text: string): [number, Usage] {
   try {
     data = JSON.parse(text);
   } catch {
-    throw new PyError("JSONDecodeError");
+    throw new NamedError("JSONDecodeError");
   }
-  const score = toPyFloat(item(item(item(data, "answers"), "value"), "score"));
-  if (!Number.isFinite(score)) throw new PyError("ValueError");
+  const score = toFloat(item(item(item(data, "answers"), "value"), "score"));
+  if (!Number.isFinite(score)) throw new NamedError("ValueError");
   const raw = (data as Record<string, unknown>).usage;
   const usage = isDict(raw) ? raw : {};
   return [score, { input_tokens: tokenCount(usage, "input_tokens"), output_tokens: tokenCount(usage, "output_tokens") }];
@@ -557,7 +561,7 @@ if (import.meta.main) {
   for (const [name, picks] of Object.entries(rep.picks)) {
     for (const [sc, t] of picks) {
       const flag = sc === null || (sc >= 0 && sc <= 4) ? "" : "  ← 0〜4 の範囲外";
-      console.log(`  [${name}] ${sc === null ? "None" : pyFloatRepr(sc)} ${headChars(t, 60)}${flag}`);
+      console.log(`  [${name}] ${sc === null ? "None" : formatFloat(sc)} ${headChars(t, 60)}${flag}`);
     }
   }
 }

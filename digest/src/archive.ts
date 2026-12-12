@@ -4,12 +4,12 @@
  *
  * 書き出した archive/ の中身は、GitHub Actions の archive ジョブが R2 に保存する。
  * JSON の形はリポジトリの README の「過去分の保存」に書いてある。
- * これまでに保存した分と同じバイト列になるよう、JSON は pyJsonDumps で書く。
+ * これまでに保存した分と同じバイト列になるよう、JSON は stringifyJson で書く。
  */
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { pyJsonDumps } from "./pyformat.ts";
+import { stringifyJson } from "./format/json.ts";
 import { jstDate, jstIsoSeconds } from "./render.ts";
 import { JEV_MODEL, MIN_SCORE, type ScoreReport, type ScoredArticle } from "./score.ts";
 import { type DigestItem, DigestReport, GROUPS } from "./summarize.ts";
@@ -102,7 +102,7 @@ export function buildRecord(
 
 /** 記録を JSON の文字列にする（Python の json.dump(..., ensure_ascii=False, indent=2) に改行を足したものと同じ） */
 export function recordJson(record: ArchiveRecord): string {
-  return pyJsonDumps(record as unknown as Parameters<typeof pyJsonDumps>[0], FLOAT_KEYS) + "\n";
+  return stringifyJson(record as unknown as Parameters<typeof stringifyJson>[0], FLOAT_KEYS) + "\n";
 }
 
 /** archive/YYYY-MM-DD.html と .json を書き出して、そのパスを返す */
