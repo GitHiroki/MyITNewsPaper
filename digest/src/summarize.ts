@@ -78,8 +78,8 @@ export function getClient(): ClaudeClient {
   if (client === null) {
     const apiKey = process.env.ANTHROPIC_API_KEY;
     if (!apiKey) throw new FatalSummaryError("ANTHROPIC_API_KEY が未設定");
-    // 再試行はこのモジュールの callClaude で数えるので、SDK 自身の再試行は止める
-    client = new Anthropic({ apiKey, maxRetries: 0 });
+    // Python 版と同じく SDK 既定の再試行（2回）を残し、その外側で callClaude が最大3回呼ぶ
+    client = new Anthropic({ apiKey });
   }
   return client;
 }
