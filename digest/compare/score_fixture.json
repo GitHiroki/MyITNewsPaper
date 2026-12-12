@@ -1,0 +1,526 @@
+{
+  "_comment": "score の比較（score_py.py / score_ts.ts）で使う入力。mock は記事タイトルごとの Jev の応答を、呼ばれた順に並べたもの（使い切ったら最後の応答を繰り返す）",
+  "inputs": {
+    "main": {
+      "Tech Feed": [
+        {
+          "source": "Tech Feed",
+          "title": "Claude Code でエージェントを設計する実践ガイド（長いタイトルで四十文字を超えるように調整した記事）",
+          "url": "https://tech.example.com/posts/1",
+          "summary": "<p>生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。生成AIの&amp;実務活用について😀詳しく解説します。</p>",
+          "published": "Mon, 07 Dec 2026 09:00:00 +0900"
+        },
+        {
+          "source": "Tech Feed",
+          "title": "Rust 2027 edition の新機能",
+          "url": "https://tech.example.com/posts/2",
+          "summary": "<b>Rust</b>&nbsp;の新しい&lt;edition&gt;",
+          "published": "Mon, 07 Dec 2026 09:00:00 +0900"
+        },
+        {
+          "source": "Tech Feed",
+          "title": "ガジェットレビュー：新型イヤホン",
+          "url": "https://tech.example.com/posts/3",
+          "summary": "宣伝",
+          "published": "Mon, 07 Dec 2026 09:00:00 +0900"
+        },
+        {
+          "source": "Tech Feed",
+          "title": "Kubernetes 1.40 リリース",
+          "url": "https://tech.example.com/posts/4",
+          "summary": "<a href='x'>k8s</a> &#x27;quoted&#x27; &#1; ctrl",
+          "published": "Mon, 07 Dec 2026 09:00:00 +0900"
+        },
+        {
+          "source": "Tech Feed",
+          "title": "決算速報：某社が増収",
+          "url": "https://tech.example.com/posts/5",
+          "summary": "",
+          "published": "Mon, 07 Dec 2026 09:00:00 +0900"
+        },
+        {
+          "source": "Tech Feed",
+          "title": "PostgreSQL のインデックス設計",
+          "url": "https://tech.example.com/posts/6",
+          "summary": "<p>B-tree &amp; GIN</p>\n\n<p>詳細</p>",
+          "published": "Mon, 07 Dec 2026 09:00:00 +0900"
+        },
+        {
+          "source": "Tech Feed",
+          "title": "Next.js の脆弱性 CVE-2026-0001",
+          "url": "https://tech.example.com/posts/7",
+          "summary": "CVE",
+          "published": "Mon, 07 Dec 2026 09:00:00 +0900"
+        },
+        {
+          "source": "Tech Feed",
+          "title": "DDD とモジュラーモノリス",
+          "url": "https://tech.example.com/posts/8",
+          "summary": "設計",
+          "published": "Mon, 07 Dec 2026 09:00:00 +0900"
+        },
+        {
+          "source": "Tech Feed",
+          "title": "社内勉強会のお知らせ",
+          "url": "https://tech.example.com/posts/9",
+          "summary": "短信",
+          "published": "Mon, 07 Dec 2026 09:00:00 +0900"
+        },
+        {
+          "source": "Tech Feed",
+          "title": "GitHub Actions の新しいキャッシュ",
+          "url": "https://tech.example.com/posts/10",
+          "summary": "CI",
+          "published": "Mon, 07 Dec 2026 09:00:00 +0900"
+        },
+        {
+          "source": "Tech Feed",
+          "title": "TypeScript 7 の型推論",
+          "url": "https://tech.example.com/posts/11",
+          "summary": "TS",
+          "published": "Mon, 07 Dec 2026 09:00:00 +0900"
+        },
+        {
+          "source": "Tech Feed",
+          "title": "OpenAI の新モデル発表",
+          "url": "https://tech.example.com/posts/12",
+          "summary": "AI",
+          "published": "Mon, 07 Dec 2026 09:00:00 +0900"
+        }
+      ],
+      "低スコア": [
+        {
+          "source": "低スコア",
+          "title": "株価の動き",
+          "url": "https://low.example.jp/0",
+          "summary": "x",
+          "published": ""
+        },
+        {
+          "source": "低スコア",
+          "title": "新製品の宣伝",
+          "url": "https://low.example.jp/1",
+          "summary": "x",
+          "published": ""
+        },
+        {
+          "source": "低スコア",
+          "title": "短信：アップデート配信",
+          "url": "https://low.example.jp/2",
+          "summary": "x",
+          "published": ""
+        },
+        {
+          "source": "低スコア",
+          "title": "家電レビュー",
+          "url": "https://low.example.jp/3",
+          "summary": "x",
+          "published": ""
+        }
+      ],
+      "全滅": [
+        {
+          "source": "全滅",
+          "title": "落ちる記事その一",
+          "url": "https://fail.example.com/0",
+          "summary": "",
+          "published": ""
+        },
+        {
+          "source": "全滅",
+          "title": "落ちる記事その二",
+          "url": "https://fail.example.com/1",
+          "summary": "",
+          "published": ""
+        },
+        {
+          "source": "全滅",
+          "title": "落ちる記事その三",
+          "url": "https://fail.example.com/2",
+          "summary": "",
+          "published": ""
+        },
+        {
+          "source": "全滅",
+          "title": "落ちる記事その四",
+          "url": "https://fail.example.com/3",
+          "summary": "",
+          "published": ""
+        },
+        {
+          "source": "全滅",
+          "title": "落ちる記事その五",
+          "url": "https://fail.example.com/4",
+          "summary": "",
+          "published": ""
+        }
+      ],
+      "Edge|Links": [
+        {
+          "source": "Edge|Links",
+          "title": "リンク [角括弧] と | 縦棒",
+          "url": "https://edge.example.com/a b(c)|d",
+          "summary": "<p>edge</p>",
+          "published": ""
+        },
+        {
+          "source": "Edge|Links",
+          "title": "相対 URL の記事",
+          "url": "/relative/path",
+          "summary": "<p>edge</p>",
+          "published": ""
+        },
+        {
+          "source": "Edge|Links",
+          "title": "文字列のスコア",
+          "url": "https://edge.example.com/str",
+          "summary": "<p>edge</p>",
+          "published": ""
+        },
+        {
+          "source": "Edge|Links",
+          "title": "真偽値のスコア",
+          "url": "https://edge.example.com/bool",
+          "summary": "<p>edge</p>",
+          "published": ""
+        },
+        {
+          "source": "Edge|Links",
+          "title": "同点その一",
+          "url": "https://edge.example.com/t1",
+          "summary": "<p>edge</p>",
+          "published": ""
+        },
+        {
+          "source": "Edge|Links",
+          "title": "同点その二",
+          "url": "https://edge.example.com/t2",
+          "summary": "<p>edge</p>",
+          "published": ""
+        },
+        {
+          "source": "Edge|Links",
+          "title": "同点その三",
+          "url": "https://edge.example.com/t3",
+          "summary": "<p>edge</p>",
+          "published": ""
+        },
+        {
+          "source": "Edge|Links",
+          "title": "丸めの確認",
+          "url": "http://edge.example.com/r",
+          "summary": "<p>edge</p>",
+          "published": ""
+        },
+        {
+          "source": "Edge|Links",
+          "title": "指数表記のスコア",
+          "url": "https://edge.example.com/e",
+          "summary": "<p>edge</p>",
+          "published": ""
+        },
+        {
+          "source": "Edge|Links",
+          "title": "URL が空の記事",
+          "url": "",
+          "summary": "<p>edge</p>",
+          "published": ""
+        }
+      ]
+    },
+    "auth": {
+      "認証": [
+        {
+          "source": "認証",
+          "title": "認証で落ちる記事",
+          "url": "https://auth.example.com/1",
+          "summary": "x",
+          "published": ""
+        }
+      ]
+    }
+  },
+  "mock": {
+    "Claude Code でエージェントを設計する実践ガイド（長いタイトルで四十文字を超えるように調整した記事）": [
+      {
+        "status": 200,
+        "body": "{\"answers\": {\"value\": {\"score\": 4}}, \"usage\": {\"input_tokens\": 800, \"output_tokens\": 12}}"
+      }
+    ],
+    "Rust 2027 edition の新機能": [
+      {
+        "status": 200,
+        "body": "{\"answers\": {\"value\": {\"score\": 3.5}}, \"usage\": {\"input_tokens\": 950, \"output_tokens\": 15}}"
+      }
+    ],
+    "ガジェットレビュー：新型イヤホン": [
+      {
+        "status": 200,
+        "body": "{\"answers\": {\"value\": {\"score\": 0.5}}, \"usage\": {\"input_tokens\": 800, \"output_tokens\": 12}}"
+      }
+    ],
+    "Kubernetes 1.40 リリース": [
+      {
+        "status": 500,
+        "content_type": "application/json",
+        "body": "{\"error\":\"internal\"}"
+      },
+      {
+        "status": 200,
+        "body": "{\"answers\": {\"value\": {\"score\": 3}}, \"usage\": {\"input_tokens\": 800, \"output_tokens\": 12}}"
+      }
+    ],
+    "決算速報：某社が増収": [
+      {
+        "status": 200,
+        "body": "{\"answers\": {\"value\": {\"score\": 1}}, \"usage\": {\"input_tokens\": 800, \"output_tokens\": 12}}"
+      }
+    ],
+    "PostgreSQL のインデックス設計": [
+      {
+        "status": 200,
+        "body": "{\"answers\": {\"value\": {\"score\": 1.9}}, \"usage\": {\"input_tokens\": 800, \"output_tokens\": 12}}"
+      }
+    ],
+    "Next.js の脆弱性 CVE-2026-0001": [
+      {
+        "status": 422,
+        "content_type": "text/plain",
+        "body": "入力が不正です: state.excerpt が長すぎます"
+      }
+    ],
+    "DDD とモジュラーモノリス": [
+      {
+        "status": 200,
+        "content_type": "text/html",
+        "body": "<html>Bad Gateway</html>"
+      }
+    ],
+    "社内勉強会のお知らせ": [
+      {
+        "error": "connection"
+      },
+      {
+        "status": 200,
+        "body": "{\"answers\": {\"value\": {\"score\": 1.5}}}"
+      }
+    ],
+    "GitHub Actions の新しいキャッシュ": [
+      {
+        "error": "timeout"
+      },
+      {
+        "error": "timeout"
+      },
+      {
+        "error": "timeout"
+      }
+    ],
+    "TypeScript 7 の型推論": [
+      {
+        "status": 200,
+        "body": "{\"answers\": {\"value\": {\"score\": 3}}, \"usage\": {\"input_tokens\": 700, \"output_tokens\": 10}}"
+      }
+    ],
+    "OpenAI の新モデル発表": [
+      {
+        "status": 429,
+        "content_type": "application/json",
+        "body": "{\"error\":\"rate_limited\"}"
+      },
+      {
+        "status": 529,
+        "content_type": "application/json",
+        "body": "overloaded"
+      },
+      {
+        "status": 200,
+        "body": "{\"answers\": {\"value\": {\"score\": 1.5}}, \"usage\": {\"input_tokens\": 1200}}"
+      }
+    ],
+    "株価の動き": [
+      {
+        "status": 200,
+        "body": "{\"answers\": {\"value\": {\"score\": 1.25}}, \"usage\": {\"input_tokens\": 800, \"output_tokens\": 12}}"
+      }
+    ],
+    "新製品の宣伝": [
+      {
+        "status": 200,
+        "body": "{\"answers\": {\"value\": {\"score\": 1.75}}, \"usage\": {\"input_tokens\": 600, \"output_tokens\": 8}}"
+      }
+    ],
+    "短信：アップデート配信": [
+      {
+        "status": 200,
+        "content_type": "application/json",
+        "body": "{\"answers\":{\"value\":{\"score\":\"nan\"}}}"
+      }
+    ],
+    "家電レビュー": [
+      {
+        "status": 200,
+        "body": "{\"answers\": {\"value\": {\"score\": 1.75}}, \"usage\": {\"input_tokens\": 610, \"output_tokens\": 9}}"
+      }
+    ],
+    "落ちる記事その一": [
+      {
+        "status": 500,
+        "content_type": "application/json",
+        "body": "e1"
+      },
+      {
+        "status": 502,
+        "content_type": "application/json",
+        "body": "e2"
+      },
+      {
+        "status": 503,
+        "content_type": "application/json",
+        "body": "サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中サービス停止中"
+      }
+    ],
+    "落ちる記事その二": [
+      {
+        "status": 200,
+        "content_type": "application/json",
+        "body": "{\"answers\":{}}"
+      }
+    ],
+    "落ちる記事その三": [
+      {
+        "error": "connection"
+      },
+      {
+        "error": "connection"
+      },
+      {
+        "error": "connection"
+      }
+    ],
+    "落ちる記事その四": [
+      {
+        "status": 200,
+        "content_type": "application/json",
+        "body": "[1, 2, 3]"
+      }
+    ],
+    "落ちる記事その五": [
+      {
+        "status": 200,
+        "content_type": "application/json",
+        "body": "{\"answers\":{\"value\":{\"score\":null}}}"
+      }
+    ],
+    "リンク [角括弧] と | 縦棒": [
+      {
+        "status": 200,
+        "body": "{\"answers\": {\"value\": {\"score\": 2.675}}, \"usage\": {\"input_tokens\": 800, \"output_tokens\": 12}}"
+      }
+    ],
+    "相対 URL の記事": [
+      {
+        "status": 200,
+        "body": "{\"answers\": {\"value\": {\"score\": 3.375}}, \"usage\": {\"input_tokens\": 800, \"output_tokens\": 12}}"
+      }
+    ],
+    "文字列のスコア": [
+      {
+        "status": 200,
+        "content_type": "application/json",
+        "body": "{\"answers\":{\"value\":{\"score\":\" 2.75 \"}},\"usage\":{\"input_tokens\":123456,\"output_tokens\":7}}"
+      }
+    ],
+    "真偽値のスコア": [
+      {
+        "status": 200,
+        "content_type": "application/json",
+        "body": "{\"answers\":{\"value\":{\"score\":true}}}"
+      }
+    ],
+    "同点その一": [
+      {
+        "status": 200,
+        "body": "{\"answers\": {\"value\": {\"score\": 2.125}}, \"usage\": {\"input_tokens\": 800, \"output_tokens\": 12}}"
+      }
+    ],
+    "同点その二": [
+      {
+        "status": 200,
+        "body": "{\"answers\": {\"value\": {\"score\": 2.125}}, \"usage\": {\"input_tokens\": 800, \"output_tokens\": 12}}"
+      }
+    ],
+    "同点その三": [
+      {
+        "status": 200,
+        "body": "{\"answers\": {\"value\": {\"score\": 2.125}}, \"usage\": {\"input_tokens\": 800, \"output_tokens\": 12}}"
+      }
+    ],
+    "丸めの確認": [
+      {
+        "status": 200,
+        "body": "{\"answers\": {\"value\": {\"score\": 0.375}}, \"usage\": {\"input_tokens\": 800, \"output_tokens\": 12}}"
+      }
+    ],
+    "指数表記のスコア": [
+      {
+        "status": 200,
+        "content_type": "application/json",
+        "body": "{\"answers\":{\"value\":{\"score\":\"1e0\"}},\"usage\":{\"input_tokens\":1,\"output_tokens\":1}}"
+      }
+    ],
+    "URL が空の記事": [
+      {
+        "status": 200,
+        "body": "{\"answers\": {\"value\": {\"score\": 0.125}}, \"usage\": {\"input_tokens\": 800, \"output_tokens\": 12}}"
+      }
+    ],
+    "認証で落ちる記事": [
+      {
+        "status": 401,
+        "content_type": "application/json",
+        "body": "{\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "Jev あり（既定の設定）",
+      "input": "main",
+      "env": {
+        "TYPESAFE_API_KEY": "dummy-key-for-compare"
+      }
+    },
+    {
+      "name": "キーなし",
+      "input": "main",
+      "env": {}
+    },
+    {
+      "name": "Jev あり（KEEP 3・閾値 2.675）",
+      "input": "main",
+      "env": {
+        "TYPESAFE_API_KEY": "dummy-key-for-compare",
+        "KEEP_PER_SOURCE": "3",
+        "JEV_MIN_SCORE": "2.675",
+        "JEV_MODEL": "jev-1.13.0",
+        "JEV_BASE_URL": "https://jev.example.invalid/v1/systemone"
+      }
+    },
+    {
+      "name": "時間切れ",
+      "input": "main",
+      "env": {
+        "TYPESAFE_API_KEY": "dummy-key-for-compare",
+        "JEV_BUDGET_SEC": "-1"
+      }
+    },
+    {
+      "name": "認証エラー",
+      "input": "auth",
+      "env": {
+        "JEV_API_KEY": "dummy-key-for-compare"
+      }
+    }
+  ]
+}
