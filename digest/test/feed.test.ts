@@ -259,3 +259,33 @@ describe("resolveLink", () => {
     assert.equal(resolveLink("//c.example/p", "https://b.example/feed"), "https://c.example/p");
   });
 });
+
+// feedparser は要素を出てきた順に読む。最初の概要が summary になり、2つ目の概要は content 扱いになる。
+// 本番の比較（Google Research Blog）で、media:content の中の media:description が先に来る記事がこれに当たった
+describe("summary follows feedparser's element order", () => {
+  const ns = 'xmlns:media="http://search.yahoo.com/mrss/" xmlns:content="http://purl.org/rss/1.0/modules/content/"';
+  const parse = (item: string) =>
+    parseFeedText(`<?xml version="1.0"?><rss version="2.0" ${ns}><channel><title>t</title>${item}</channel></rss>`)[0]!;
+
+  it("takes a nested media:description that comes before description", () => {
+    const e = parse(
+      '<item><title>a</title><media:content url="https://e.com/i.png"><media:description>Image caption</media:description></media:content><description>Real summary</description></item>',
+    );
+    assert.equal(e.summary, "Image caption");
+  });
+
+  it("keeps description when media:description comes after it", () => {
+    const e = parse("<item><description>Real summary</description><media:description>Image caption</media:description></item>");
+    assert.equal(e.summary, "Real summary");
+  });
+
+  it("lets a later description replace content:encoded that came first", () => {
+    const e = parse("<item><content:encoded><![CDATA[<p>Body</p>]]></content:encoded><description>Short</description></item>");
+    assert.equal(e.summary, "Short");
+  });
+
+  it("keeps the first of two descriptions", () => {
+    const e = parse("<item><description>First</description><description>Second</description></item>");
+    assert.equal(e.summary, "First");
+  });
+});
