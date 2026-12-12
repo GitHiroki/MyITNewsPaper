@@ -10,6 +10,7 @@ on:
       - "digest/**"
       - "interests.md"
       - "templates/**"
+      - ".claude/skills/digest-preview/scripts/**"
       - ".github/workflows/ts_check.yml"
       - ".github/workflows/morning_digest.yml"
   workflow_dispatch:
