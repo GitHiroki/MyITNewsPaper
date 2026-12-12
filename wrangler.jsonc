@@ -6,7 +6,7 @@
   "compatibility_date": "2026-12-01",
   // 過去のダイジェスト（日付ページと一覧）を R2 から返す。アセットに無いパスだけがここに来る
   "main": "src/worker.js",
-  // main.py が書き出す public/ だけを公開する（ソース一式は配信しない）
+  // digest/src/main.ts が書き出す public/ だけを公開する（ソース一式は配信しない）
   "assets": {
     "directory": "./public"
   },

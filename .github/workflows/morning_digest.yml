@@ -30,13 +30,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
         with:
-          python-version: "3.12"
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: digest/package-lock.json
 
+      # 生成のコードは digest/（TypeScript）。.ts はビルドせずに Node.js でそのまま動かす
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        working-directory: digest
+        run: npm ci
 
       - name: Generate digest HTML
         id: digest
@@ -46,13 +50,13 @@ jobs:
           TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
           # これ未満のスコアの記事は残さない。お試し中はここで調整する
           JEV_MIN_SCORE: "2.0"
-        run: python main.py
+        run: node digest/src/main.ts
 
       - name: Upload site artifact
         uses: actions/upload-artifact@v7
         with:
           name: site
-          path: public   # main.py が index.html を書き出すディレクトリ。ここだけを公開する
+          path: public   # digest/src/main.ts が index.html を書き出すディレクトリ。ここだけを公開する
           if-no-files-found: error
           retention-days: 7
 

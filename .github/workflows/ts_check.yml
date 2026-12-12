@@ -3,6 +3,7 @@ name: TS Check
 # TypeScript 版（digest/、#45）の確認。毎朝のダイジェスト（morning_digest.yml）とは別で、
 # シークレットは使わない。
 #   - 型チェックとテスト
+#   - 毎朝と同じコマンドで、キー無しのまま1日分を作り通せるか
 #   - 取得の比較: 各ソースの応答を一度だけ取得して保存し、同じ中身を Python 版（fetch_news.py）と
 #     TS 版の両方に通して結果を比べる（#49）
 #   - 選別の比較: 決まった入力と Jev の応答の表（digest/compare/score_fixture.json）を Python 版（score.py）と
@@ -22,6 +23,7 @@ on:
       - "templates/**"
       - "requirements.txt"
       - ".github/workflows/ts_check.yml"
+      - ".github/workflows/morning_digest.yml"
   workflow_dispatch:
 
 permissions:
@@ -56,6 +58,28 @@ jobs:
 
       - name: Test
         run: npm test
+
+      # 毎朝の build ジョブと同じコマンドで、キー無しのまま1日分を作り通す。
+      # 本物のフィードを取得し、Jev と Claude は呼ばずにタイトルだけのページを書き出す
+      - name: Generate without API keys
+        working-directory: .
+        env:
+          ANTHROPIC_API_KEY: ""
+          TYPESAFE_API_KEY: ""
+          JEV_API_KEY: ""
+          GITHUB_OUTPUT: ${{ runner.temp }}/digest_output.txt
+          GITHUB_STEP_SUMMARY: ${{ runner.temp }}/digest_summary.md
+        run: |
+          set -euo pipefail
+          node digest/src/main.ts
+          DATE=$(grep '^date=' "$GITHUB_OUTPUT" | cut -d= -f2)
+          test -s public/index.html
+          test -s public/style.css
+          test -s "archive/$DATE.html"
+          test -s "archive/$DATE.json"
+          grep -qx 'status=fatal' "$GITHUB_OUTPUT"
+          grep -qx 'reason=ANTHROPIC_API_KEY が未設定' "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
 
       - name: Set up Python
         uses: actions/setup-python@v7

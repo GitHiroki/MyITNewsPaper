@@ -20,15 +20,17 @@ Actionsの手動実行
 
 ## ローカルでのテスト実行
 
+生成のコードは `digest/` の TypeScript で、Node.js 22.18 以上なら `.ts` をビルドせずにそのまま動かせる（詳しくは `digest/README.md`）。
+
 ### 依存関係インストール
-- `pip install -r requirements.txt`
+- `cd digest && npm ci`
 
 ### 環境変数をセット
 - `export ANTHROPIC_API_KEY="..."`
 - （任意）`export CLAUDE_MODEL="claude-sonnet-4-6"` … サマリ生成のモデルを上書きする
 
 ### 実行
-- `python main.py`
+- リポジトリのルートで `node digest/src/main.ts`
 
 ### 確認
 - `public/index.html`が出力されるので、ブラウザで開いて確認する（Cloudflare にはこの `public/` だけが公開される）
@@ -37,8 +39,8 @@ Actionsの手動実行
 
 ### ソースを追加・削除する
 
-1. `fetch_news.py`の`RSS_FEEDS`の追加
-2. `summarize.py`のnews名の追加
+1. `digest/src/fetch_news.ts` の `RSS_FEEDS` に追加する
+2. `digest/src/summarize.ts` の `GROUPS` にソース名を追加する
 
 ### サマリ生成のモデルを変える
 
@@ -65,7 +67,7 @@ Jev（TypeSafe AI）で「自分にとって読む価値」を0〜4でスコア�
 Hacker News・dev.to・The Hacker News・OpenAI Blog・Google Research Blog は、原文を開かずに済むよう
 summary を3〜4文（何の話か／要点／誰に関係するか）で書かせている。本文を読みたいときはブラウザ翻訳を使う前提で、全文翻訳はしない。
 
-- 対象ソースは `summarize.py` の `ENGLISH_SOURCES`、プロンプトは `ENGLISH_SYSTEM_PROMPT`
+- 対象ソースは `digest/src/summarize.ts` の `ENGLISH_SOURCES`、プロンプトは `ENGLISH_SYSTEM_PROMPT`
 - モデルに渡す概要の長さは `ENGLISH_SUMMARY_INPUT_CHARS`（英語）／`SUMMARY_INPUT_CHARS`（その他）
 - hnrss のように概要が無いフィードは、話を盛らないよう短い要約のままになる
 
@@ -131,7 +133,7 @@ Cloudflare Workers で `https://itnewspaper.dassimen.dev/` に公開している
 ページの見た目は [デジタル庁デザインシステム（DADS）](https://design.digital.go.jp/dads/) に準拠しています。
 色・角丸・フォントの値は `@digital-go-jp/design-tokens` v2.0.1 から引用し、
 `templates/style.css` に CSS 変数としてまとめてあります。
-ページの HTML は `templates/*.html` にあり、`summarize.py` が `{{name}}` の部分に値を差し込んで組み立てます。
+ページの HTML は `templates/*.html` にあり、`digest/src/render.ts` が `{{name}}` の部分に値を差し込んで組み立てます。
 
 - レイアウトはグループ別のカード（#41 案3「カード整え」）。ヘッダーは白地に下 2px の青い線
 - キーカラーは Blue-900 `#0017c1`（ダークでは `#9db4ff`）。リンクはキーカラー、ホバーで下線
