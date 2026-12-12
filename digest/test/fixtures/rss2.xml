@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Example RSS 2.0</title>
+    <link>https://example.com/</link>
+    <atom:link href="https://example.com/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Fixture feed</description>
+    <item>
+      <title>Tom &amp; Jerry &#x2014; &#12354;&#12356; &#169;</title>
+      <link>
+        https://example.com/posts/1
+      </link>
+      <description><![CDATA[<p>Hello <b>world</b> &amp; more</p>]]></description>
+      <pubDate>Mon, 07 Dec 2026 09:00:00 +0900</pubDate>
+    </item>
+    <item>
+      <title>Escaped HTML</title>
+      <link>https://example.com/posts/2</link>
+      <description>&lt;p&gt;Escaped &amp;amp; &lt;a href="https://example.com/x"&gt;safe&lt;/a&gt;&lt;/p&gt;</description>
+      <pubDate>Tue, 08 Dec 2026 10:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Only content:encoded</title>
+      <link>https://example.com/posts/3</link>
+      <content:encoded><![CDATA[<p>Body from <em>content:encoded</em></p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Both description and content</title>
+      <link>https://example.com/posts/4</link>
+      <description>Short description</description>
+      <content:encoded><![CDATA[<p>Long content that must not win</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Permalink guid</title>
+      <guid>https://example.com/posts/5</guid>
+      <dc:date>2026-12-09T08:00:00+09:00</dc:date>
+      <description>No link element</description>
+    </item>
+    <item>
+      <title>Non-permalink guid</title>
+      <guid isPermaLink="false">tag:example.com,2026:6</guid>
+      <description>Not a URL</description>
+    </item>
+    <item>
+      <link>https://example.com/posts/7</link>
+      <description>Item without title</description>
+    </item>
+    <item>
+      <title>Relative link</title>
+      <link>/posts/8</link>
+      <guid isPermaLink="true">https://example.com/guid/8</guid>
+      <description>   padded   </description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,67 @@
+name: TS Check
+
+# TypeScript 版（digest/、#45）の確認。毎朝のダイジェスト（morning_digest.yml）とは別で、
+# シークレットは使わない。
+#   - 型チェックとテスト
+#   - 取得の比較: 各ソースの応答を一度だけ取得して保存し、同じ中身を Python 版（fetch_news.py）と
+#     TS 版の両方に通して結果を比べる（#49）
+on:
+  pull_request:
+    paths:
+      - "digest/**"
+      - "fetch_news.py"
+      - "requirements.txt"
+      - ".github/workflows/ts_check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: digest
+    env:
+      # 比べる記事を増やすため、Jev で選別するときと同じ件数を取る
+      FETCH_PER_SOURCE: "12"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: digest/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: pip install -r ../requirements.txt
+
+      - name: Save feeds
+        run: node compare/save_feeds.ts "$RUNNER_TEMP/feeds"
+
+      - name: Fetch with Python and TS
+        run: |
+          python -I compare/fetch_py.py "$GITHUB_WORKSPACE" "$RUNNER_TEMP/feeds" "$RUNNER_TEMP/py.json"
+          node compare/fetch_ts.ts "$RUNNER_TEMP/feeds" "$RUNNER_TEMP/ts.json"
+
+      - name: Compare
+        run: node compare/diff_fetch.ts "$RUNNER_TEMP/py.json" "$RUNNER_TEMP/ts.json"
