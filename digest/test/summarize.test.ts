@@ -44,7 +44,7 @@ describe("parseResponse（Claude の応答の解析）", () => {
     assert.deepEqual(parseResponse(raw), [{ title_ja: "a", url: "u", summary: "s" }]);
   });
 
-  it("正常系: 値が数値・null・真偽値・配列・辞書のとき、Python 版と同じ書き方の文字列（1.0、None、True など）になること", () => {
+  it("正常系: 値が数値・null・真偽値・配列・辞書のとき、Python の str() と同じ書き方の文字列（1.0、None、True など）になること", () => {
     const items = parseResponse('[{"title_ja": 123, "url": 1.0, "summary": null}, {"title_ja": true, "url": [1, 2.5], "summary": {"k": "v"}}]');
     assert.deepEqual(items, [
       { title_ja: "123", url: "1.0", summary: "None" },
@@ -246,7 +246,7 @@ describe("summarizeSource（回復不能なエラー）", () => {
 });
 
 describe("errorTypeName（理由に載せる例外の型名）", () => {
-  it("正常系: API のエラーのとき、ステータスに応じて Python 版の anthropic と同じ型名（529 なら OverloadedError など）が返ること", () => {
+  it("正常系: API のエラーのとき、ステータスに応じて Python の anthropic パッケージと同じ型名（529 なら OverloadedError など）が返ること", () => {
     assert.equal(errorTypeName(apiError(529, "overloaded")), "OverloadedError");
     assert.equal(errorTypeName(apiError(503, "unavailable")), "ServiceUnavailableError");
     assert.equal(errorTypeName(apiError(504, "timeout")), "DeadlineExceededError");

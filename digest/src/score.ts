@@ -1,7 +1,7 @@
 /**
  * score.ts
  * Jev（TypeSafe AI の System One）で記事ごとに「この読者が読む価値」をスコア化し、
- * ソースごとに上位だけを残す（score.py の TypeScript 版）。
+ * ソースごとに上位だけを残す。
  *
  * Jev は文章を書かず、状態を読んで score / choice / yes-no を返す判断専用モデル。
  * 要約（Claude）の手前に置いて「何を要約するか」だけを決めさせる。
@@ -15,8 +15,8 @@
  */
 
 import { appendFileSync, readFileSync } from "node:fs";
-import { decodeHTML } from "entities";
 import type { Article } from "./fetch_news.ts";
+import { PyError, formatFixed, formatThousands, headChars, parsePyFloat, parsePyInt, plainText, pyFloatRepr } from "./pyformat.ts";
 
 /** 採点を通った記事。スコアは要約後の保存（archive）まで持ち回す。採点しなかったときは無い */
 export interface ScoredArticle extends Article {
@@ -44,108 +44,6 @@ export interface ScoreReport {
   aborted: string;
 }
 
-// ===== Python の組み込み関数と同じ決まりの小道具 =====
-
-/** Python の str.isspace() が真になる文字（str.split() の区切りに使われる） */
-const PY_SPACE = "\\t\\n\\x0b\\x0c\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
-const PY_SPACE_RUN = new RegExp(`[${PY_SPACE}]+`, "u");
-/** float() と int() が前後から除く空白（ASCII の \x1c〜\x1f は除かない） */
-const PY_NUM_SPACE = "\\t\\n\\x0b\\x0c\\r \\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
-const PY_NUM_STRIP = new RegExp(`^[${PY_NUM_SPACE}]+|[${PY_NUM_SPACE}]+$`, "gu");
-
-/** Python の str.split()（引数なし）と同じく、空白で区切って空の要素を捨てる */
-function pySplit(s: string): string[] {
-  return s.split(PY_SPACE_RUN).filter(Boolean);
-}
-
-/** Python のスライス s[:n] と同じく、コードポイント単位で先頭 n 文字を取る */
-function headChars(s: string, n: number): string {
-  const chars = Array.from(s);
-  return chars.length <= n ? s : chars.slice(0, n).join("");
-}
-
-const PY_DIGITS = "\\d(?:_?\\d)*";
-const PY_FLOAT_RE = new RegExp(`^[+-]?(?:${PY_DIGITS}(?:\\.(?:${PY_DIGITS})?)?|\\.${PY_DIGITS})(?:[eE][+-]?${PY_DIGITS})?$`);
-const PY_SPECIAL_FLOAT_RE = /^([+-]?)(inf|infinity|nan)$/i;
-const PY_INT_RE = new RegExp(`^[+-]?${PY_DIGITS}$`);
-
-/** Python の例外と同じ名前を持つエラー（ログに型名を出すため） */
-function pyError(name: string, message = ""): Error {
-  const e = new Error(message);
-  e.name = name;
-  return e;
-}
-
-/** Python の float(文字列) と同じく数値に直す。直せなければ ValueError という名前の例外を投げる */
-export function parsePyFloat(text: string): number {
-  const s = text.replace(PY_NUM_STRIP, "");
-  if (PY_FLOAT_RE.test(s)) return Number(s.replaceAll("_", ""));
-  const special = s.match(PY_SPECIAL_FLOAT_RE);
-  if (special) {
-    if (special[2]!.toLowerCase() === "nan") return NaN;
-    return special[1] === "-" ? -Infinity : Infinity;
-  }
-  throw pyError("ValueError", `could not convert string to float: '${text}'`);
-}
-
-/** Python の int(文字列) と同じく整数に直す。直せなければ ValueError という名前の例外を投げる */
-function parsePyInt(text: string): number {
-  const s = text.replace(PY_NUM_STRIP, "");
-  if (!PY_INT_RE.test(s)) throw pyError("ValueError", `invalid literal for int() with base 10: '${text}'`);
-  return parseInt(s.replaceAll("_", ""), 10);
-}
-
-/** double の値を「整数の仮数 × 2 の指数」に分ける（丸めを正確に計算するため） */
-function decompose(x: number): { mant: bigint; exp: number } {
-  const view = new DataView(new ArrayBuffer(8));
-  view.setFloat64(0, Math.abs(x));
-  const bits = view.getBigUint64(0);
-  const expBits = Number((bits >> 52n) & 0x7ffn);
-  const frac = bits & ((1n << 52n) - 1n);
-  return expBits === 0 ? { mant: frac, exp: -1074 } : { mant: frac | (1n << 52n), exp: expBits - 1075 };
-}
-
-/**
- * Python の f"{x:.Nf}" と同じ文字列にする。
- * toFixed は真ん中ちょうどの値を大きいほうへ丸め、1e21 以上では指数表記になるため、
- * 二進の値をそのまま 10 進に直して偶数丸めする。
- */
-export function formatFixed(x: number, digits: number): string {
-  if (Number.isNaN(x)) return "nan";
-  if (!Number.isFinite(x)) return x < 0 ? "-inf" : "inf";
-  const negative = x < 0 || Object.is(x, -0);
-  const { mant, exp } = decompose(x);
-  const scaled = mant * 10n ** BigInt(digits);
-  let q: bigint;
-  if (exp >= 0) {
-    q = scaled << BigInt(exp);
-  } else {
-    const denom = 1n << BigInt(-exp);
-    q = scaled / denom;
-    const twice = (scaled % denom) * 2n;
-    if (twice > denom || (twice === denom && q % 2n === 1n)) q += 1n;
-  }
-  let s = q.toString();
-  if (digits > 0) {
-    s = s.padStart(digits + 1, "0");
-    s = `${s.slice(0, -digits)}.${s.slice(-digits)}`;
-  }
-  return (negative ? "-" : "") + s;
-}
-
-/** Python の f"{n:,}" と同じく、整数部に 3 桁ごとのカンマを入れる */
-export function formatThousands(n: number): string {
-  const [intPart, rest] = Number.isInteger(n) ? [BigInt(n).toString(), ""] : splitNumber(String(n));
-  const sign = intPart.startsWith("-") ? "-" : "";
-  const digits = sign ? intPart.slice(1) : intPart;
-  return sign + digits.replace(/\B(?=(\d{3})+$)/g, ",") + rest;
-}
-
-function splitNumber(s: string): [string, string] {
-  const m = s.match(/^(-?\d+)(.*)$/);
-  return m ? [m[1]!, m[2]!] : [s, ""];
-}
-
 // ===== 設定 =====
 
 export interface ScoreSettings {
@@ -161,7 +59,7 @@ export interface ScoreSettings {
   budgetSec: number;
 }
 
-/** 環境変数から設定を読む。score.py と同じく、空文字は既定値に置き換えずにそのまま解釈する */
+/** 環境変数から設定を読む。空文字は既定値に置き換えずにそのまま解釈する（空文字の数値はエラーになる） */
 export function settingsFromEnv(env: NodeJS.ProcessEnv = process.env): ScoreSettings {
   return {
     url: env.JEV_BASE_URL ?? "https://api.typesafe.ai/v1/systemone",
@@ -172,7 +70,7 @@ export function settingsFromEnv(env: NodeJS.ProcessEnv = process.env): ScoreSett
   };
 }
 
-// score.py と同じく、モジュールを読み込んだときの環境変数で決める
+// 設定は、モジュールを読み込んだときの環境変数で決める
 const SETTINGS = settingsFromEnv();
 
 export const JEV_URL = SETTINGS.url;
@@ -235,63 +133,13 @@ export function loadProfile(file: URL | string = INTERESTS_FILE): string {
   }
 }
 
-// Python の html.unescape と同じ正規表現（1回の走査で実体参照を文字に戻す）
-const CHARREF_RE = /&(#[0-9]+;?|#[xX][0-9a-fA-F]+;?|[^\t\n\f <&#;]{1,32};?)/g;
-
-// html.unescape が数値参照を置き換える表（Windows-1252 の読み替えなど）
-const INVALID_CHARREFS: Record<number, string> = {
-  0x00: "�", 0x0d: "\r", 0x80: "€", 0x81: "\x81", 0x82: "‚", 0x83: "ƒ", 0x84: "„",
-  0x85: "…", 0x86: "†", 0x87: "‡", 0x88: "ˆ", 0x89: "‰", 0x8a: "Š", 0x8b: "‹",
-  0x8c: "Œ", 0x8d: "\x8d", 0x8e: "Ž", 0x8f: "\x8f", 0x90: "\x90", 0x91: "‘", 0x92: "’",
-  0x93: "“", 0x94: "”", 0x95: "•", 0x96: "–", 0x97: "—", 0x98: "˜", 0x99: "™",
-  0x9a: "š", 0x9b: "›", 0x9c: "œ", 0x9d: "\x9d", 0x9e: "ž", 0x9f: "Ÿ",
-};
-
-/** html.unescape が空文字にする符号位置（制御文字と非文字）かどうか */
-function isInvalidCodepoint(n: number): boolean {
-  return (
-    (n >= 0x1 && n <= 0x8) ||
-    n === 0xb ||
-    (n >= 0xe && n <= 0x1f) ||
-    (n >= 0x7f && n <= 0x9f) ||
-    (n >= 0xfdd0 && n <= 0xfdef) ||
-    (n & 0xfffe) === 0xfffe
-  );
-}
-
-/**
- * Python の html.unescape と同じく実体参照を文字に戻す。
- * 名前付きの参照（セミコロン無しの旧式や最長一致を含む）は entities の decodeHTML に任せ、
- * 数値参照は html.unescape の決まり（制御文字は消す、など）で置き換える。
- */
-export function pyUnescape(s: string): string {
-  if (!s.includes("&")) return s;
-  return s.replace(CHARREF_RE, (whole, ref: string) => {
-    if (ref[0] !== "#") return decodeHTML(whole);
-    const hex = ref[1] === "x" || ref[1] === "X";
-    const digits = ref.slice(hex ? 2 : 1).replace(/;$/, "");
-    const big = BigInt(hex ? `0x${digits}` : digits);
-    if (big > 0x10ffffn) return "�";
-    const n = Number(big);
-    if (n in INVALID_CHARREFS) return INVALID_CHARREFS[n]!;
-    if (n >= 0xd800 && n <= 0xdfff) return "�";
-    if (isInvalidCodepoint(n)) return "";
-    return String.fromCodePoint(n);
-  });
-}
-
-/** RSS の summary に混ざる HTML タグ・実体参照を落として1行にする */
-export function plain(text: string): string {
-  return pySplit(pyUnescape(text.replace(/<[^>]+>/g, " "))).join(" ");
-}
-
 /** Jev に送るリクエストの本文 */
 export function buildRequest(article: Article, profile: string, model: string = JEV_MODEL): Record<string, unknown> {
   // 日付や件数の比較は Jev が苦手なので渡さない。意味的な判断だけ任せる
   const state = {
     source: article.source ?? "",
     title: article.title ?? "",
-    excerpt: headChars(plain(article.summary || ""), 500),
+    excerpt: headChars(plainText(article.summary || ""), 500),
   };
   return {
     model,
@@ -318,7 +166,7 @@ export interface JevResponse {
 }
 
 /**
- * Jev に POST する関数。テストや比較用のスクリプトでは決まった応答を返すものに差し替える。
+ * Jev に POST する関数。テストでは決まった応答を返すものに差し替える。
  * 通信の失敗と時間切れは例外で知らせる（例外の name が TimeoutError か AbortError なら時間切れとみなす）
  */
 export type JevPoster = (url: string, headers: Record<string, string>, body: string, timeoutMs: number) => Promise<JevResponse>;
@@ -386,8 +234,8 @@ function isDict(v: unknown): v is Record<string, unknown> {
 
 /** Python の d[key] と同じく、辞書でなければ TypeError、キーが無ければ KeyError という名前の例外を投げる */
 function item(v: unknown, key: string): unknown {
-  if (!isDict(v)) throw pyError("TypeError");
-  if (!Object.hasOwn(v, key)) throw pyError("KeyError", key);
+  if (!isDict(v)) throw new PyError("TypeError");
+  if (!Object.hasOwn(v, key)) throw new PyError("KeyError", key);
   return v[key];
 }
 
@@ -396,7 +244,7 @@ function toPyFloat(v: unknown): number {
   if (typeof v === "number") return v;
   if (typeof v === "boolean") return v ? 1 : 0;
   if (typeof v === "string") return parsePyFloat(v);
-  throw pyError("TypeError");
+  throw new PyError("TypeError");
 }
 
 /** usage のトークン数。数でなければ 0 とみなす */
@@ -418,16 +266,16 @@ export function parseJevResponse(text: string): [number, Usage] {
   try {
     data = JSON.parse(text);
   } catch {
-    throw pyError("JSONDecodeError");
+    throw new PyError("JSONDecodeError");
   }
   const score = toPyFloat(item(item(item(data, "answers"), "value"), "score"));
-  if (!Number.isFinite(score)) throw pyError("ValueError");
+  if (!Number.isFinite(score)) throw new PyError("ValueError");
   const raw = (data as Record<string, unknown>).usage;
   const usage = isDict(raw) ? raw : {};
   return [score, { input_tokens: tokenCount(usage, "input_tokens"), output_tokens: tokenCount(usage, "output_tokens") }];
 }
 
-/** 通信の例外を Python 版のログと同じ型名にする */
+/** 通信の例外を、これまでのログと同じ型名（Python の requests の例外名）にする */
 function connectionErrorName(e: unknown): string {
   const name = typeof e === "object" && e !== null && "name" in e ? String(e.name) : "";
   if (name === "TimeoutError" || name === "AbortError") return "ReadTimeout";
@@ -690,13 +538,6 @@ export function writeStepSummary(
   appendFileSync(path, stepSummaryMarkdown(report, options.settings), "utf-8");
 }
 
-/** Python の print が float を出すときの形にする（スモークテストの表示用） */
-function pyRepr(x: number | null): string {
-  if (x === null) return "None";
-  if (Number.isInteger(x) && Math.abs(x) < 1e16) return `${x}.0`;
-  return String(x);
-}
-
 // node src/score.ts で直接動かしたときのスモークテスト：
 // 各ソースの先頭2件だけ実際に採点して、生のスコアを表示する
 //   TYPESAFE_API_KEY=... node src/score.ts
@@ -716,7 +557,7 @@ if (import.meta.main) {
   for (const [name, picks] of Object.entries(rep.picks)) {
     for (const [sc, t] of picks) {
       const flag = sc === null || (sc >= 0 && sc <= 4) ? "" : "  ← 0〜4 の範囲外";
-      console.log(`  [${name}] ${pyRepr(sc)} ${headChars(t, 60)}${flag}`);
+      console.log(`  [${name}] ${sc === null ? "None" : pyFloatRepr(sc)} ${headChars(t, 60)}${flag}`);
     }
   }
 }

@@ -261,7 +261,7 @@ describe("resolveLink（相対 URL の解決）", () => {
 });
 
 // feedparser は要素を出てきた順に読む。最初の概要か本文が summary になり、2つ目以降は content 扱いになる。
-// 本番の比較（Google Research Blog）で、media:description が description より先に来て、
+// 本番のフィード（Google Research Blog）で、media:description が description より先に来て、
 // さらに og の中に空の description がある記事がこれに当たった
 describe("parseFeedText（概要の選び方。feedparser と同じく要素の順番で決める）", () => {
   const ns = 'xmlns:media="http://search.yahoo.com/mrss/" xmlns:content="http://purl.org/rss/1.0/modules/content/"';

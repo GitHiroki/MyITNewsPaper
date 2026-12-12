@@ -14,7 +14,7 @@ import type { ScoredArticle } from "./score.ts";
 /** templates/ の場所（このファイルから見てリポジトリのルート直下） */
 export const TEMPLATE_DIR = new URL("../../templates/", import.meta.url);
 
-// Python の \w と同じく、英数字以外の文字（日本語など）の名前も拾う
+// Unicode の文字・数字と _ からなる名前を拾う（日本語の名前も拾える）
 const PLACEHOLDER = /\{\{([\p{L}\p{N}_]+)\}\}/gu;
 
 const templateCache = new Map<string, string>();

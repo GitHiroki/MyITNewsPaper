@@ -11,7 +11,7 @@ MyITNewsPaper のダイジェストを作る TypeScript のコード。GitHub Ac
 | `src/summarize.ts` | Claude API による要約・翻訳、失敗時のフォールバックと再試行、結果レポート |
 | `src/render.ts` | リポジトリの `templates/` を使った1日分の HTML ページ |
 | `src/archive.ts` | 過去分として残す HTML と記事データ JSON の書き出し |
-| `src/pyformat.ts` | 過去分の JSON やページの書式（小数の書き方、空白、文字参照、JSON の字下げ）をそろえる道具 |
+| `src/pyformat.ts` | 各モジュールで共有する、Python の組み込み関数と同じ決まりの道具（空白の扱い、文字参照、小数の書き方と読み取り、JSON の読み書き）。過去分の JSON やページ、Step Summary の書式をこれまでどおりに保つ |
 
 ## 動かし方
 
@@ -50,6 +50,12 @@ node digest/src/main.ts      # または digest/ で npm run generate
 要約に失敗してもページは必ず出し、終了コード 0 で終わる。失敗の内容はページの警告バナー、
 `GITHUB_OUTPUT` の `status`（`ok` / `degraded` / `fatal`）と `reason`、Step Summary の表に出る。
 API キーの誤りやクレジット残高の不足のように回復できないエラーが起きたときは、残りのソースは API を呼ばずにタイトルだけにする。
+
+### ページの見た目の確認
+
+Claude API を呼ばずにサンプルデータでページを描画してスクリーンショットを撮る手順は、
+`.claude/skills/digest-preview/SKILL.md` にある。描画のスクリプト（`scripts/render.mts`）は `src/render.ts` の `buildHtml` を
+偽の Claude クライアントで呼ぶので、`buildHtml` や `summarize.ts` の `GROUPS` を変えたときはこちらも合わせて動かす。
 
 ## テストの名前
 

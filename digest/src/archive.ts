@@ -17,7 +17,7 @@ import { type DigestItem, DigestReport, GROUPS } from "./summarize.ts";
 export const ARCHIVE_DIR = "archive";
 export const SCHEMA_VERSION = 1;
 
-/** 小数として書くキー（Python 版では float だったので 2 も 2.0 と書く） */
+/** 小数として書くキー（これまでの記録と同じく、2 も 2.0 と書く） */
 const FLOAT_KEYS: ReadonlySet<string> = new Set(["jev_score", "min_score"]);
 
 export interface ArchiveArticle {
@@ -100,7 +100,7 @@ export function buildRecord(
   };
 }
 
-/** 記録を JSON の文字列にする（Python 版の json.dump(..., ensure_ascii=False, indent=2) + 改行と同じ） */
+/** 記録を JSON の文字列にする（Python の json.dump(..., ensure_ascii=False, indent=2) に改行を足したものと同じ） */
 export function recordJson(record: ArchiveRecord): string {
   return pyJsonDumps(record as unknown as Parameters<typeof pyJsonDumps>[0], FLOAT_KEYS) + "\n";
 }

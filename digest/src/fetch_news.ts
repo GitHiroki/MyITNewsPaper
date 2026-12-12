@@ -1,10 +1,11 @@
 /**
  * fetch_news.ts
- * 各ソースからニュース記事を取得する（fetch_news.py の TypeScript 版）
+ * 各ソースからニュース記事を取得する
  */
 
 import { Parser } from "htmlparser2";
 import { decodeFeed, parseFeedText, resolveLink } from "./feed.ts";
+import { headChars } from "./pyformat.ts";
 
 export interface Article {
   source: string;
@@ -61,7 +62,7 @@ export interface FetchResult {
   body: Uint8Array;
 }
 
-/** URL の中身を取る関数。比較用のスクリプトやテストでは保存したファイルを返すものに差し替える */
+/** URL の中身を取る関数。テストでは保存したファイルを返すものに差し替える */
 export type Fetcher = (url: string, headers: Record<string, string>, timeoutMs: number) => Promise<FetchResult>;
 
 export const httpFetcher: Fetcher = async (url, headers, timeoutMs) => {
@@ -72,12 +73,6 @@ export const httpFetcher: Fetcher = async (url, headers, timeoutMs) => {
     body: new Uint8Array(await res.arrayBuffer()),
   };
 };
-
-/** Python のスライス s[:n] と同じく、コードポイント単位で先頭 n 文字を取る */
-function headChars(s: string, n: number): string {
-  const chars = Array.from(s);
-  return chars.length <= n ? s : chars.slice(0, n).join("");
-}
 
 function errorMessage(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
@@ -113,7 +108,7 @@ interface TrendingRepo {
   description: string;
 }
 
-/** GitHub Trending の HTML からリポジトリ名と説明を取り出す（fetch_news.py の TrendingParser と同じ決まり） */
+/** GitHub Trending の HTML からリポジトリ名と説明を取り出す */
 export function parseTrending(html: string, limit: number): TrendingRepo[] {
   const repos: TrendingRepo[] = [];
   let inArticle = false;
@@ -186,7 +181,7 @@ export async function fetchGithubTrending(fetcher: Fetcher = httpFetcher, limit 
   }
 }
 
-/** 全ソースからニュースを取得してソース別に返す（並び順は Python 版と同じ） */
+/** 全ソースからニュースを取得してソース別に返す（GitHub Trending が先頭で、その後は RSS_FEEDS の順） */
 export async function fetchAllNews(fetcher: Fetcher = httpFetcher, limit = maxArticlesPerSource()): Promise<News> {
   const allNews: News = {};
 

@@ -17,7 +17,7 @@ import * as archive from "./archive.ts";
 import { type News, fetchAllNews } from "./fetch_news.ts";
 import { STYLE, renderHtml } from "./render.ts";
 import * as score from "./score.ts";
-import { squeezeSpaces } from "./pyformat.ts";
+import { formatFixed, squeezeSpaces } from "./pyformat.ts";
 import { type ClaudeClient, type DigestReport, type Sleep, summarizeAll } from "./summarize.ts";
 
 // Cloudflare にはこのディレクトリだけを公開する（ソース一式を配信しないため）
@@ -71,7 +71,7 @@ export function writeStepSummary(report: DigestReport, path = process.env.GITHUB
   appendFileSync(path, lines.join("\n") + "\n", "utf-8");
 }
 
-/** ダイジェスト生成に外から差し込めるもの（テストや比較用のスクリプトで使う） */
+/** ダイジェスト生成に外から差し込めるもの（テストで使う） */
 export interface DigestDeps {
   now?: Date;
   fetchNews?: () => Promise<News>;
@@ -97,7 +97,7 @@ export async function runDigest(deps: DigestDeps = {}): Promise<{ html: string; 
   if (scoreReport.status !== "disabled") {
     console.log(
       `✅ 判定 ${scoreReport.scored} 件 / 失敗 ${scoreReport.failed} 件 / ` +
-        `除外 ${scoreReport.dropped} 件（うち閾値 ${score.formatFixed(score.MIN_SCORE, 2)} 未満 ${scoreReport.below_min} 件）\n`,
+        `除外 ${scoreReport.dropped} 件（うち閾値 ${formatFixed(score.MIN_SCORE, 2)} 未満 ${scoreReport.below_min} 件）\n`,
     );
   }
 
