@@ -21,6 +21,16 @@ const ts = JSON.parse(readFileSync(tsFile, "utf-8")) as News;
 function plain(text: string): string {
   return decodeHTML(text.replace(/<[^>]+>/g, " ")).split(/\s+/).filter(Boolean).join(" ");
 }
+/** 生の HTML で最初に食い違う位置の前後を返す */
+function rawAround(a: string, b: string): { py: string; ts: string } {
+  const ca = [...a];
+  const cb = [...b];
+  let at = 0;
+  while (at < ca.length && at < cb.length && ca[at] === cb[at]) at++;
+  const from = Math.max(0, at - 60);
+  return { py: ca.slice(from, at + 120).join(""), ts: cb.slice(from, at + 120).join("") };
+}
+
 function head(s: string, n: number): string {
   return Array.from(s).slice(0, n).join("");
 }
@@ -57,7 +67,17 @@ for (const source of [...new Set([...pySources, ...tsSources])]) {
     if (px === pt) {
       plainOk++;
     } else {
-      problems.push(`${source} #${i + 1} summary: Python=${JSON.stringify(head(px, 120))}… TS=${JSON.stringify(head(pt, 120))}…`);
+      // 違いが後ろのほうにあっても見えるように、最初に食い違う位置の前後を出す
+      const cx = [...px];
+      const ct = [...pt];
+      let at = 0;
+      while (at < cx.length && at < ct.length && cx[at] === ct[at]) at++;
+      const from = Math.max(0, at - 40);
+      const around = (cs: string[]) => cs.slice(from, at + 80).join("");
+      problems.push(
+        `${source} #${i + 1} summary（${at} 文字目から違う）: Python=${JSON.stringify(around(cx))} TS=${JSON.stringify(around(ct))}` +
+          ` 生の HTML: Python=${JSON.stringify(rawAround(x.summary, y.summary).py)} TS=${JSON.stringify(rawAround(x.summary, y.summary).ts)}`,
+      );
     }
   }
   rows.push(`| ${source} | ${a.length} / ${b.length} | ${fieldsOk} / ${n} | ${rawOk} / ${n} | ${plainOk} / ${n} |`);
