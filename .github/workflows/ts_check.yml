@@ -58,16 +58,6 @@ jobs:
       - name: Save feeds
         run: node compare/save_feeds.ts "$RUNNER_TEMP/feeds"
 
-      - name: Debug dump (temporary)
-        run: |
-          node -e '
-            const fs = require("fs");
-            const x = fs.readFileSync(process.argv[1], "utf8");
-            const items = x.split("<item>").slice(1, 4);
-            const esc = (s) => s.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
-            items.forEach((it, i) => console.log("::warning title=dump" + i + "::" + esc(it.slice(0, 6000))));
-          ' "$RUNNER_TEMP/feeds/6.body"
-
       - name: Fetch with Python and TS
         run: |
           python -I compare/fetch_py.py "$GITHUB_WORKSPACE" "$RUNNER_TEMP/feeds" "$RUNNER_TEMP/py.json"

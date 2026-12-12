@@ -260,8 +260,9 @@ describe("resolveLink", () => {
   });
 });
 
-// feedparser は要素を出てきた順に読む。最初の概要が summary になり、2つ目の概要は content 扱いになる。
-// 本番の比較（Google Research Blog）で、media:content の中の media:description が先に来る記事がこれに当たった
+// feedparser は要素を出てきた順に読む。最初の概要か本文が summary になり、2つ目以降は content 扱いになる。
+// 本番の比較（Google Research Blog）で、media:description が description より先に来て、
+// さらに og の中に空の description がある記事がこれに当たった
 describe("summary follows feedparser's element order", () => {
   const ns = 'xmlns:media="http://search.yahoo.com/mrss/" xmlns:content="http://purl.org/rss/1.0/modules/content/"';
   const parse = (item: string) =>
@@ -279,9 +280,16 @@ describe("summary follows feedparser's element order", () => {
     assert.equal(e.summary, "Real summary");
   });
 
-  it("lets a later description replace content:encoded that came first", () => {
+  it("keeps content:encoded that comes before description", () => {
     const e = parse("<item><content:encoded><![CDATA[<p>Body</p>]]></content:encoded><description>Short</description></item>");
-    assert.equal(e.summary, "Short");
+    assert.equal(e.summary, "<p>Body</p>");
+  });
+
+  it("ignores a later empty description nested in og, as on the Google blog", () => {
+    const e = parse(
+      '<item><media:description>Caption</media:description><description>Real</description><og xmlns:og="http://ogp.me/ns#"><description/></og></item>',
+    );
+    assert.equal(e.summary, "Caption");
   });
 
   it("keeps the first of two descriptions", () => {

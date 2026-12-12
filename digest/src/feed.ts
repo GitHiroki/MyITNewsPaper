@@ -4,10 +4,9 @@
  *
  * Python 版は feedparser を使っている。ここでは fetch_news.py が読む項目
  * （title / link / summary / published）だけを、feedparser と同じ決まりで取り出す。
- *   - summary: feedparser は要素を出てきた順に読み、最初の概要（description、Atom の summary、
- *     media:description など）を summary にする。2つ目の概要は content 扱いになって summary を変えない。
- *     先に本文（content:encoded、Atom の content）が出てきたときは、本文を summary に入れておき、
- *     後から来た概要で置き換える。このため、要素の順番を保ったまま解析する
+ *   - summary: feedparser は要素を出てきた順に読み、最初に出てきた概要（description、Atom の summary、
+ *     media:description など）か本文（content:encoded、Atom の content）を summary にする。
+ *     2つ目以降は content 扱いになって summary を変えない。このため、要素の順番を保ったまま解析する
  *   - link: link が無ければ、isPermaLink が false でない guid を使う
  *   - published: pubDate（Atom は published / issued）。dc:date は feedparser では updated 扱いなので使わない
  *   - 値の前後の空白は取り除く
@@ -77,31 +76,20 @@ function firstText(nodes: XNode[], ...tags: string[]): string | undefined {
   return undefined;
 }
 
-/** 記事の中の要素を出てきた順にたどり、feedparser と同じ決まりで summary を決める */
+/**
+ * 記事の中の要素を出てきた順にたどり、feedparser と同じ決まりで summary を決める。
+ * feedparser は最初に出てきた概要か本文を summary にし、それより後の概要は content 扱いにする。
+ * 入れ子の要素（media:content の中や、Google の og の中の description）も同じ順番で数える
+ */
 function summaryOf(children: XNode[]): string | undefined {
-  let summary: string | undefined;
-  let hasContent = false;
-  const visit = (nodes: XNode[]) => {
-    for (const node of nodes) {
-      const tag = tagOf(node);
-      if (tag === undefined) continue;
-      if (SUMMARY_TAGS.has(tag)) {
-        if (summary !== undefined && !hasContent) {
-          hasContent = true; // 2つ目の概要は content 扱いになり、summary は変えない
-        } else {
-          summary = textOf(node);
-        }
-      } else if (CONTENT_TAGS.has(tag)) {
-        hasContent = true;
-        if (summary === undefined) summary = textOf(node);
-      } else {
-        // media:content の中の media:description のように、入れ子の要素も順に読む
-        visit(childrenOf(node));
-      }
-    }
-  };
-  visit(children);
-  return summary;
+  for (const node of children) {
+    const tag = tagOf(node);
+    if (tag === undefined) continue;
+    if (SUMMARY_TAGS.has(tag) || CONTENT_TAGS.has(tag)) return textOf(node);
+    const nested = summaryOf(childrenOf(node));
+    if (nested !== undefined) return nested;
+  }
+  return undefined;
 }
 
 function rssLink(children: XNode[]): string | undefined {
