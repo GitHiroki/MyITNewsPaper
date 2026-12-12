@@ -75,7 +75,7 @@ describe("parseTrending（GitHub Trending の HTML の解析）", () => {
     ]);
   });
 
-  it("境界値: リポジトリが上限より多いとき、上限の件数だけを返すこと", () => {
+  it("境界値: リポジトリが上限より多いとき、上限の件数だけを返し、上限が0のときは空の配列を返すこと", () => {
     assert.deepEqual(
       parseTrending(TRENDING_HTML, 2).map((r) => r.name),
       ["owner-one/repo-one", "owner-two/repo-two"],
