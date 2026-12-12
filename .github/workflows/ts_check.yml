@@ -5,6 +5,8 @@ name: TS Check
 #   - 型チェックとテスト
 #   - 取得の比較: 各ソースの応答を一度だけ取得して保存し、同じ中身を Python 版（fetch_news.py）と
 #     TS 版の両方に通して結果を比べる（#49）
+#   - 選別の比較: 決まった入力と Jev の応答の表（digest/compare/score_fixture.json）を Python 版（score.py）と
+#     TS 版の両方に通して結果を比べる。Jev は呼ばない（#50）
 #   - 要約・HTML・過去分の比較: 決まった入力と決まった Claude の応答（偽物）を Python 版（main.py）と
 #     TS 版（main.ts）の両方に通し、書き出したものをバイト単位で比べる（#51）
 on:
@@ -12,6 +14,8 @@ on:
     paths:
       - "digest/**"
       - "fetch_news.py"
+      - "score.py"
+      - "interests.md"
       - "summarize.py"
       - "archive.py"
       - "main.py"
@@ -71,6 +75,18 @@ jobs:
 
       - name: Compare
         run: node compare/diff_fetch.ts "$RUNNER_TEMP/py.json" "$RUNNER_TEMP/ts.json"
+
+      # 取得の比較が外部のフィードの都合で落ちても、選別の比較は行う
+      - name: Score with Python and TS
+        id: score
+        if: ${{ !cancelled() }}
+        run: |
+          python -I compare/score_py.py "$GITHUB_WORKSPACE" compare/score_fixture.json "$RUNNER_TEMP/score_py.json"
+          node compare/score_ts.ts compare/score_fixture.json "$RUNNER_TEMP/score_ts.json"
+
+      - name: Compare scores
+        if: ${{ !cancelled() && steps.score.outcome == 'success' }}
+        run: node compare/diff_score.ts "$RUNNER_TEMP/score_py.json" "$RUNNER_TEMP/score_ts.json"
 
       # 取得の比較が違いで落ちても、こちらの比較は別に確かめる
       - name: Summarize with Python and TS

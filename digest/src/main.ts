@@ -97,7 +97,7 @@ export async function runDigest(deps: DigestDeps = {}): Promise<{ html: string; 
   if (scoreReport.status !== "disabled") {
     console.log(
       `✅ 判定 ${scoreReport.scored} 件 / 失敗 ${scoreReport.failed} 件 / ` +
-        `除外 ${scoreReport.dropped} 件（うち閾値 ${score.MIN_SCORE.toFixed(2)} 未満 ${scoreReport.below_min} 件）\n`,
+        `除外 ${scoreReport.dropped} 件（うち閾値 ${score.formatFixed(score.MIN_SCORE, 2)} 未満 ${scoreReport.below_min} 件）\n`,
     );
   }
 
