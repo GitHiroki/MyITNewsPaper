@@ -46,7 +46,7 @@ const summarized: Record<string, DigestItem[]> = {
 const NOW = new Date("2026-12-12T06:37:00+09:00");
 
 describe("sourceStatus（ソースごとの要約の成否）", () => {
-  it("正常系: 失敗・未処理・成功をそれぞれの理由とともに返す", () => {
+  it("正常系: 失敗・未処理・成功のソースのとき、それぞれ failed と失敗の理由、skipped と「致命的エラーのため未実行」、ok と空の理由が返ること", () => {
     assert.deepEqual(sourceStatus("dev.to", report), ["failed", "APIクレジット残高不足"]);
     assert.deepEqual(sourceStatus("ITmedia", report), ["skipped", "致命的エラーのため未実行"]);
     assert.deepEqual(sourceStatus("Hacker News", report), ["ok", ""]);
@@ -56,7 +56,7 @@ describe("sourceStatus（ソースごとの要約の成否）", () => {
 describe("buildRecord（過去分の記録）", () => {
   const record = buildRecord(news, summarized, report, scoreReport("ok"), NOW);
 
-  it("正常系: 要約側の URL で元の記事に戻し、元のタイトル・公開日・Jev のスコアを付ける", () => {
+  it("正常系: 要約の URL が元の記事にあるとき、元のタイトル・公開日・Jev のスコアが付くこと", () => {
     assert.deepEqual(record.sources[0]!.articles[0], {
       title: "Story",
       title_ja: "話",
@@ -67,24 +67,24 @@ describe("buildRecord（過去分の記録）", () => {
     });
   });
 
-  it("異常系: 元の記事に無い URL の記事は、タイトル・公開日・スコアを null にする", () => {
+  it("異常系: 要約の URL が元の記事に無いとき、タイトル・公開日・スコアが null になること", () => {
     assert.deepEqual(record.sources[0]!.articles[1], { title: null, title_ja: "別", url: "https://hn.example/x", summary: "", published: null, jev_score: null });
   });
 
-  it("正常系: 日付と生成日時を日本時間で入れ、Jev を使ったときはモデルと閾値を入れる", () => {
+  it("正常系: Jev を使ったとき、日付と生成日時が日本時間で入り、Jev のモデル名と閾値が入ること", () => {
     assert.equal(record.date, "2026-12-12");
     assert.equal(record.generated_at, "2026-12-12T06:37:00+09:00");
     assert.deepEqual(record.jev, { status: "ok", model: "jev-latest", min_score: 2 });
   });
 
-  it("境界値: Jev を使わなかったとき（disabled）はモデルと閾値を null にする", () => {
+  it("境界値: Jev を使わなかった（disabled）とき、モデル名と閾値が null になること", () => {
     const disabled = buildRecord(news, summarized, report, scoreReport("disabled"), NOW);
     assert.deepEqual(disabled.jev, { status: "disabled", model: null, min_score: null });
   });
 });
 
 describe("recordJson（過去分の JSON の書き方）", () => {
-  it("正常系: Python 版が書き出した JSON とバイト単位で一致する（スコアと閾値は 3.0 / 2.0 のように小数で書く）", () => {
+  it("正常系: Python 版が書き出した JSON とバイト単位で一致し、スコアと閾値が 3.0・2.0 のように小数で書かれること", () => {
     const expected = readFileSync(new URL("./fixtures/archive_record.json", import.meta.url), "utf-8");
     const json = recordJson(buildRecord(news, summarized, report, scoreReport("ok"), NOW));
     assert.equal(json, expected);
@@ -95,7 +95,7 @@ describe("recordJson（過去分の JSON の書き方）", () => {
 });
 
 describe("write（archive/ への書き出し）", () => {
-  it("正常系: カレントディレクトリの archive/ に日付の名前で HTML と JSON を書き、そのパスを返す", () => {
+  it("正常系: 記録を書き出したとき、カレントディレクトリの archive/ に日付の名前で HTML と JSON が書かれ、その2つのパスが返ること", () => {
     const dir = mkdtempSync(join(tmpdir(), "archive-test-"));
     const cwd = process.cwd();
     process.chdir(dir);

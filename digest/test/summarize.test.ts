@@ -34,17 +34,17 @@ function reply(items: [title: string, url: string, summary: string][]): string {
 mock.method(console, "log", () => {});
 
 describe("parseResponse（Claude の応答の解析）", () => {
-  it("正常系: JSON 配列を title_ja / url / summary の3キーだけの記事にする", () => {
+  it("正常系: 応答が余分なキーを含む JSON 配列のとき、title_ja・url・summary の3つだけを持つ記事として読み取れること", () => {
     const items = parseResponse('[{"title_ja": "見出し", "url": "https://a.example/1", "summary": "要約です。", "extra": 1}]');
     assert.deepEqual(items, [{ title_ja: "見出し", url: "https://a.example/1", summary: "要約です。" }]);
   });
 
-  it("正常系: 前後のコードブロックの行（```json と ```）を取り除いてから読む", () => {
+  it("正常系: 応答が ```json と ``` で囲まれているとき、囲みを外して要約を読み取れること", () => {
     const raw = '```json\n[{"title_ja": "a", "url": "u", "summary": "s"}]\n```';
     assert.deepEqual(parseResponse(raw), [{ title_ja: "a", url: "u", summary: "s" }]);
   });
 
-  it("正常系: 文字列でない値は Python の str() と同じ書き方の文字列にする", () => {
+  it("正常系: 値が数値・null・真偽値・配列・辞書のとき、Python 版と同じ書き方の文字列（1.0、None、True など）になること", () => {
     const items = parseResponse('[{"title_ja": 123, "url": 1.0, "summary": null}, {"title_ja": true, "url": [1, 2.5], "summary": {"k": "v"}}]');
     assert.deepEqual(items, [
       { title_ja: "123", url: "1.0", summary: "None" },
@@ -52,20 +52,20 @@ describe("parseResponse（Claude の応答の解析）", () => {
     ]);
   });
 
-  it("異常系: 必須キーが欠けていれば KeyError を投げ、欠けたキーを挙げる", () => {
+  it("異常系: summary のキーが欠けているとき、欠けたキー名を示す KeyError が投げられること", () => {
     assert.throws(() => parseResponse('[{"title_ja": "a", "url": "u"}]'), { name: "KeyError", message: "'必須キー欠落: summary'" });
   });
 
-  it("異常系: JSON として読めなければ JSONDecodeError を投げる", () => {
+  it("異常系: 応答が JSON ではない文章のとき、JSONDecodeError が投げられること", () => {
     assert.throws(() => parseResponse("申し訳ありません。"), { name: "JSONDecodeError" });
   });
 
-  it("異常系: 配列でないときや要素がオブジェクトでないときは ValueError を投げる", () => {
+  it("異常系: 応答が配列でないとき、または配列の要素がオブジェクトでないとき、ValueError が投げられること", () => {
     assert.throws(() => parseResponse('{"title_ja": "a"}'), { name: "ValueError" });
     assert.throws(() => parseResponse('["a"]'), { name: "ValueError" });
   });
 
-  it("境界値: 空の配列は ValueError を投げる", () => {
+  it("境界値: 応答が空の配列のとき、要素が空であると示す ValueError が投げられること", () => {
     assert.throws(() => parseResponse("[]"), { name: "ValueError", message: "JSON配列ではないか、要素が空です" });
   });
 });
@@ -73,17 +73,17 @@ describe("parseResponse（Claude の応答の解析）", () => {
 describe("fallbackItems（要約なしのフォールバック）", () => {
   const articles = [article("GitHub Trending", "octo/repo", "https://github.com/octo/repo", "A repo")];
 
-  it("正常系: 既定ではタイトルと URL だけにし、summary は空にする", () => {
+  it("正常系: keepSummary を指定しないとき、元のタイトルと URL が使われ、要約は空になること", () => {
     assert.deepEqual(fallbackItems(articles), [{ title_ja: "octo/repo", url: "https://github.com/octo/repo", summary: "" }]);
   });
 
-  it("正常系: keepSummary を指定すると元の summary を残す", () => {
+  it("正常系: keepSummary に true を指定したとき、元の記事の説明が要約として残ること", () => {
     assert.deepEqual(fallbackItems(articles, true)[0]!.summary, "A repo");
   });
 });
 
 describe("summarizeSource（日本語・英語ソースのプロンプト）", () => {
-  it("正常系: 日本語ソースは HTML を除いた概要をコードポイントで 200 文字までにして送る", async () => {
+  it("正常系: 日本語のソースのとき、日本語用のプロンプトと 1500 トークンで送られ、概要は HTML が除かれて絵文字の途中で切れずに 200 文字までになること", async () => {
     // 199 文字目と 200 文字目が絵文字（UTF-16 では2単位）でも、文字の途中で切らない
     const summary = `<p>${"あ".repeat(198)}😀&amp;い</p>`;
     const { client, calls } = fakeClient([reply([["見出し", "https://zenn.dev/1", "要約です。"]])]);
@@ -102,7 +102,7 @@ describe("summarizeSource（日本語・英語ソースのプロンプト）", (
     );
   });
 
-  it("正常系: 英語ソースは英語用のプロンプトと 3000 トークンを使い、概要を 800 文字まで送る", async () => {
+  it("正常系: 英語のソースのとき、英語用のプロンプトと 3000 トークンで送られ、概要は 800 文字までになること", async () => {
     const { client, calls } = fakeClient([reply([["見出し", "https://hn.example/1", "要約です。"]])]);
     await summarizeSource("Hacker News", [article("Hacker News", "Title", "https://hn.example/1", "x".repeat(900))], {
       getClient: () => client,
@@ -113,20 +113,20 @@ describe("summarizeSource（日本語・英語ソースのプロンプト）", (
     assert.match(call.messages[0]!.content, new RegExp(`   概要: x{800}\n`));
   });
 
-  it("境界値: 概要が空の記事は概要の行を出さない", async () => {
+  it("境界値: 記事の概要がタグと空白だけのとき、送る文に概要の行が入らないこと", async () => {
     const { client, calls } = fakeClient([reply([["a", "https://it.example/1", "s"]])]);
     await summarizeSource("ITmedia", [article("ITmedia", "a", "https://it.example/1", "<br>  ")], { getClient: () => client });
     assert.equal(calls[0]!.messages[0]!.content, "以下「ITmedia」の記事を要約してJSON配列で返してください。\n\n1. タイトル: a\n   URL: https://it.example/1\n\n");
   });
 
-  it("境界値: 記事が無いソースは API を呼ばずに成功として返す", async () => {
+  it("境界値: ソースに記事が1件も無いとき、API を呼ばずに空の成功結果が返ること", async () => {
     const { client, calls } = fakeClient([]);
     const result = await summarizeSource("gihyo.jp", [], { getClient: () => client });
     assert.deepEqual(result, { source: "gihyo.jp", items: [], ok: true, reason: "" });
     assert.equal(calls.length, 0);
   });
 
-  it("正常系: 応答の前後の空白を除いてから読む", async () => {
+  it("正常系: 応答の前後に改行や空白があるとき、それを除いて要約を読み取れること", async () => {
     const { client } = fakeClient([`\n  ${reply([["a", "u", "s"]])}  \n`]);
     const result = await summarizeSource("ITmedia", [article("ITmedia", "a", "u")], { getClient: () => client });
     assert.deepEqual(result.items, [{ title_ja: "a", url: "u", summary: "s" }]);
@@ -139,7 +139,7 @@ describe("summarizeSource（GitHub Trending の翻訳）", () => {
     article("GitHub Trending", "someone/empty", "https://github.com/someone/empty", ""),
   ];
 
-  it("正常系: リポジトリ名と説明（HTML を除かずそのまま）を翻訳用のプロンプトで送る", async () => {
+  it("正常系: GitHub Trending のとき、翻訳用のプロンプトと 1000 トークンで、リポジトリ名と説明（HTML を除かずそのまま）が送られること", async () => {
     const { client, calls } = fakeClient([reply([["octo/fast", "https://github.com/octo/fast", "速い道具です。"]])]);
     await summarizeSource("GitHub Trending", repos, { getClient: () => client });
     const call = calls[0]!;
@@ -153,7 +153,7 @@ describe("summarizeSource（GitHub Trending の翻訳）", () => {
     );
   });
 
-  it("異常系: 失敗したときは元の説明を残したフォールバックにする", async () => {
+  it("異常系: GitHub Trending の応答が読めないとき、失敗として扱われ、元の説明が要約として残ること", async () => {
     const { client } = fakeClient(["not json"]);
     const result = await summarizeSource("GitHub Trending", repos, { getClient: () => client });
     assert.equal(result.ok, false);
@@ -164,7 +164,7 @@ describe("summarizeSource（GitHub Trending の翻訳）", () => {
 describe("summarizeSource（失敗時のフォールバックと再試行）", () => {
   const articles = [article("dev.to", "Title", "https://dev.to/1", "Summary")];
 
-  it("異常系: API エラーのときは要約なしのフォールバックにし、理由に例外の型名を載せる", async () => {
+  it("異常系: API が 404 エラーを返したとき、1 回だけ呼んで要約なしの記事が返り、理由に「API呼び出し失敗（NotFoundError）」と載ること", async () => {
     const { client, calls } = fakeClient([apiError(404, "model not found")]);
     const result = await summarizeSource("dev.to", articles, { getClient: () => client });
     assert.deepEqual(result, {
@@ -176,7 +176,7 @@ describe("summarizeSource（失敗時のフォールバックと再試行）", (
     assert.equal(calls.length, 1);
   });
 
-  it("異常系: 応答が読めないときはフォールバックにし、理由にパースの失敗を載せる", async () => {
+  it("異常系: 応答が JSON として読めないとき、要約なしの記事が返り、理由に「応答のパース失敗（JSONDecodeError）」と載ること", async () => {
     const { client } = fakeClient(["申し訳ありません。"]);
     const result = await summarizeSource("dev.to", articles, { getClient: () => client });
     assert.equal(result.ok, false);
@@ -184,13 +184,13 @@ describe("summarizeSource（失敗時のフォールバックと再試行）", (
     assert.equal(result.items[0]!.summary, "");
   });
 
-  it("異常系: 応答に本文のブロックが無いときは IndexError としてフォールバックにする", async () => {
+  it("異常系: 応答に本文のブロックが無いとき、理由に「API呼び出し失敗（IndexError）」と載ること", async () => {
     const { client } = fakeClient([{ content: [] }]);
     const result = await summarizeSource("dev.to", articles, { getClient: () => client });
     assert.equal(result.reason, "API呼び出し失敗（IndexError）");
   });
 
-  it("正常系: 一時的なエラー（429 と 500）は 2 秒・4 秒待って再試行し、3 回目の成功を使う", async () => {
+  it("正常系: 一時的なエラー（429 と 500）が続いたとき、2 秒・4 秒待って再試行し、3 回目の成功が使われること", async () => {
     const { client, calls } = fakeClient([apiError(429, "rate limited"), apiError(500, "oops"), reply([["見出し", "https://dev.to/1", "要約"]])]);
     const { sleep, waits } = fakeSleep();
     const result = await summarizeSource("dev.to", articles, { getClient: () => client, sleep });
@@ -199,7 +199,7 @@ describe("summarizeSource（失敗時のフォールバックと再試行）", (
     assert.deepEqual(waits, [2, 4]);
   });
 
-  it("異常系: 接続エラーが 3 回続いたら諦めてフォールバックにする", async () => {
+  it("異常系: 接続エラーが 3 回続いたとき、2 秒・4 秒待って 3 回まで試したあと、理由に「API呼び出し失敗（APIConnectionError）」と載ること", async () => {
     const { client, calls } = fakeClient([connectionError(), connectionError(), connectionError()]);
     const { sleep, waits } = fakeSleep();
     const result = await summarizeSource("dev.to", articles, { getClient: () => client, sleep });
@@ -208,7 +208,7 @@ describe("summarizeSource（失敗時のフォールバックと再試行）", (
     assert.deepEqual(waits, [2, 4]);
   });
 
-  it("異常系: 一時的でないエラー（404）は再試行しない", async () => {
+  it("異常系: 一時的でないエラー（404）のとき、待たずに 1 回だけで終わり、再試行しないこと", async () => {
     const { client, calls } = fakeClient([apiError(404, "nope")]);
     const { sleep, waits } = fakeSleep();
     await summarizeSource("dev.to", articles, { getClient: () => client, sleep });
@@ -220,14 +220,14 @@ describe("summarizeSource（失敗時のフォールバックと再試行）", (
 describe("summarizeSource（回復不能なエラー）", () => {
   const articles = [article("ITmedia", "a", "https://it.example/1")];
   const cases: [string, Error, string][] = [
-    ["クレジット残高の不足（メッセージに credit balance）", apiError(400, "Your credit balance is too low"), "APIクレジット残高不足"],
-    ["種類を問わず credit balance を含むエラー", apiError(500, "credit balance exhausted"), "APIクレジット残高不足"],
-    ["400 で billing を含むエラー", apiError(400, "billing issue"), "APIクレジット残高不足"],
-    ["認証エラー（401）", apiError(401, "invalid x-api-key"), "API認証エラー（APIキーが無効）"],
-    ["権限エラー（403）", apiError(403, "forbidden"), "APIアクセス権限エラー"],
+    ["400 エラーのメッセージに credit balance がある", apiError(400, "Your credit balance is too low"), "APIクレジット残高不足"],
+    ["400 以外（500）のエラーでもメッセージに credit balance がある", apiError(500, "credit balance exhausted"), "APIクレジット残高不足"],
+    ["400 エラーのメッセージに billing がある", apiError(400, "billing issue"), "APIクレジット残高不足"],
+    ["認証エラー（401）が返る", apiError(401, "invalid x-api-key"), "API認証エラー（APIキーが無効）"],
+    ["権限エラー（403）が返る", apiError(403, "forbidden"), "APIアクセス権限エラー"],
   ];
   for (const [label, error, reason] of cases) {
-    it(`異常系: ${label}は FatalSummaryError「${reason}」にして投げる`, async () => {
+    it(`異常系: ${label}とき、理由「${reason}」と元のメッセージを持つ FatalSummaryError が投げられること`, async () => {
       const { client } = fakeClient([error]);
       await assert.rejects(summarizeSource("ITmedia", articles, { getClient: () => client }), (e: unknown) => {
         assert.ok(e instanceof FatalSummaryError);
@@ -238,7 +238,7 @@ describe("summarizeSource（回復不能なエラー）", () => {
     });
   }
 
-  it("異常系: billing を含まない 400 は回復不能とせずフォールバックにする", async () => {
+  it("異常系: 400 エラーのメッセージに billing も credit balance も無いとき、FatalSummaryError は投げられず、理由「API呼び出し失敗（BadRequestError）」で返ること", async () => {
     const { client } = fakeClient([apiError(400, "invalid request")]);
     const result = await summarizeSource("ITmedia", articles, { getClient: () => client });
     assert.equal(result.reason, "API呼び出し失敗（BadRequestError）");
@@ -246,7 +246,7 @@ describe("summarizeSource（回復不能なエラー）", () => {
 });
 
 describe("errorTypeName（理由に載せる例外の型名）", () => {
-  it("正常系: API のエラーは Python 版の anthropic と同じ名前にする", () => {
+  it("正常系: API のエラーのとき、ステータスに応じて Python 版の anthropic と同じ型名（529 なら OverloadedError など）が返ること", () => {
     assert.equal(errorTypeName(apiError(529, "overloaded")), "OverloadedError");
     assert.equal(errorTypeName(apiError(503, "unavailable")), "ServiceUnavailableError");
     assert.equal(errorTypeName(apiError(504, "timeout")), "DeadlineExceededError");
@@ -255,7 +255,7 @@ describe("errorTypeName（理由に載せる例外の型名）", () => {
     assert.equal(errorTypeName(new Anthropic.APIConnectionTimeoutError()), "APITimeoutError");
   });
 
-  it("正常系: API 以外のエラーはエラーの名前をそのまま使う", () => {
+  it("正常系: API 以外のエラーのとき、そのエラーの名前（TypeError など）がそのまま返ること", () => {
     assert.equal(errorTypeName(new TypeError("x")), "TypeError");
   });
 });
@@ -268,7 +268,7 @@ describe("summarizeAll（全ソースの要約と結果レポート）", () => {
     "Unlisted Feed": [article("Unlisted Feed", "x", "https://x.example/")],
   };
 
-  it("正常系: GROUPS の順に処理し、GROUPS に無いソースは扱わず、すべて成功なら status は ok", async () => {
+  it("正常系: すべてのソースが成功したとき、GROUPS の順に処理されて GROUPS に無いソースは除かれ、status が ok になること", async () => {
     const { client, calls } = fakeClientBySource({
       ITmedia: [reply([["記事1", "https://it.example/1", "要約1"]])],
       "Zenn トレンド": [reply([["記事2", "https://zenn.dev/2", "要約2"]])],
@@ -284,7 +284,7 @@ describe("summarizeAll（全ソースの要約と結果レポート）", () => {
     assert.equal(report.total_sources, 3);
   });
 
-  it("異常系: 致命的なエラーのあとのソースは API を呼ばずにフォールバックにし、未処理として記録する", async () => {
+  it("異常系: 途中のソースで致命的なエラーが起きたとき、status が fatal になり、そのあとのソースは API を呼ばずに要約なしの記事になって未処理として記録されること", async () => {
     const { client, calls } = fakeClientBySource({
       "Zenn トレンド": [reply([["記事2", "https://zenn.dev/2", "要約2"]])],
       "Hacker News": [apiError(401, "invalid x-api-key")],
@@ -300,7 +300,7 @@ describe("summarizeAll（全ソースの要約と結果レポート）", () => {
     assert.deepEqual(summarized["Hacker News"], [{ title_ja: "Story", url: "https://hn.example/3", summary: "" }]);
   });
 
-  it("異常系: ANTHROPIC_API_KEY が無いときは最初のソースで致命的エラーにする", async () => {
+  it("異常系: ANTHROPIC_API_KEY が無いとき、最初のソースで致命的エラーになり、残りのソースが未処理として記録されること", async () => {
     const saved = process.env.ANTHROPIC_API_KEY;
     delete process.env.ANTHROPIC_API_KEY;
     try {
@@ -314,7 +314,7 @@ describe("summarizeAll（全ソースの要約と結果レポート）", () => {
     }
   });
 
-  it("異常系: 一部が失敗したときは degraded にし、理由は重複を除いて / でつなぐ", async () => {
+  it("異常系: 一部のソースが失敗したとき、status が degraded になり、理由が重複を除いて「 / 」でつながること", async () => {
     const { client } = fakeClientBySource({
       "Zenn トレンド": ["bad"],
       "Hacker News": ["also bad"],
@@ -327,14 +327,14 @@ describe("summarizeAll（全ソースの要約と結果レポート）", () => {
 });
 
 describe("DigestReport（status と reason）", () => {
-  it("境界値: 失敗が無く未処理だけがあるときも degraded にし、reason は空にする", () => {
+  it("境界値: 失敗が無く未処理のソースだけがあるとき、status が degraded になり、reason が空であること", () => {
     const report = new DigestReport();
     report.skipped.push("ITmedia");
     assert.equal(report.status, "degraded");
     assert.equal(report.reason, "");
   });
 
-  it("正常系: fatal_reason があれば失敗の理由より優先する", () => {
+  it("正常系: 失敗の理由と fatal_reason の両方があるとき、status が fatal になり、reason に fatal_reason が使われること", () => {
     const report = new DigestReport();
     report.failures.push(["a", "応答のパース失敗（KeyError）"]);
     report.fatal_reason = "APIクレジット残高不足";

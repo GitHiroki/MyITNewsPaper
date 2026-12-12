@@ -33,7 +33,7 @@ function degradedReport(): DigestReport {
 }
 
 describe("writeGithubOutput（deploy ジョブへ渡す値）", () => {
-  it("正常系: 結果を key=value の行で追記し、未処理のソースは失敗のあとに括弧で添える", () => {
+  it("正常系: 失敗と未処理のソースがあるとき、結果が key=value の行で書かれ、未処理のソースが失敗のあとに括弧で添えられること", () => {
     const dir = tempDir();
     const path = join(dir, "out.txt");
     try {
@@ -55,7 +55,7 @@ describe("writeGithubOutput（deploy ジョブへ渡す値）", () => {
     }
   });
 
-  it("境界値: 失敗が無く未処理だけのときは括弧の部分だけにし、理由の改行は空白にまとめる", () => {
+  it("境界値: 失敗が無く未処理だけのとき failed_sources が括弧の部分だけになり、理由に改行があるとき空白1つにまとめられること", () => {
     const dir = tempDir();
     const path = join(dir, "out.txt");
     try {
@@ -70,13 +70,13 @@ describe("writeGithubOutput（deploy ジョブへ渡す値）", () => {
     }
   });
 
-  it("境界値: 書き出し先が無いときは何もしない", () => {
+  it("境界値: 書き出し先が指定されていないとき、エラーにならず何もしないこと", () => {
     assert.doesNotThrow(() => writeGithubOutput(new DigestReport(), "2026-12-12", undefined));
   });
 });
 
 describe("writeStepSummary（Actions の画面の OK/NG 表）", () => {
-  it("正常系: 状態のアイコン・理由・ソースごとの結果の表を書く", () => {
+  it("正常系: 失敗と未処理のソースがあるとき、状態のアイコン・理由・ソースごとの OK／NG／SKIP の表が書かれること", () => {
     const dir = tempDir();
     const path = join(dir, "summary.md");
     try {
@@ -104,7 +104,7 @@ describe("writeStepSummary（Actions の画面の OK/NG 表）", () => {
     }
   });
 
-  it("正常系: すべて成功したときは理由の行を出さず、既存の中身のあとに追記する", () => {
+  it("正常系: すべてのソースが成功したとき、理由の行が出ず、2 回書くと既存の中身のあとに追記されること", () => {
     const dir = tempDir();
     const path = join(dir, "summary.md");
     try {
@@ -121,7 +121,7 @@ describe("writeStepSummary（Actions の画面の OK/NG 表）", () => {
 });
 
 describe("runDigest（1日分の生成）", () => {
-  it("正常系: ページ・スタイル・過去分・Actions への出力を書き、Jev の Step Summary も呼ぶ", async () => {
+  it("正常系: 一部のソースが失敗したとき、status が degraded になり、ページ・スタイル・過去分・Actions への出力が書かれ、Jev の Step Summary が呼ばれ、進み具合のログが出ること", async () => {
     const dir = tempDir();
     const cwd = process.cwd();
     const logs: string[] = [];
