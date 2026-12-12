@@ -2,7 +2,7 @@
   "name": "myitnewspaper-digest",
   "private": true,
   "type": "module",
-  "description": "MyITNewsPaper のダイジェスト生成（TypeScript 版、#45）",
+  "description": "MyITNewsPaper のダイジェスト生成",
   "engines": {
     "node": ">=22.18"
   },

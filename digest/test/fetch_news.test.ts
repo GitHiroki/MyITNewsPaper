@@ -66,8 +66,8 @@ function allRoutes(): Record<string, FetchResult | Error> {
   return routes;
 }
 
-describe("parseTrending", () => {
-  it("reads owner/repo from the h2 and collapses whitespace in the description", () => {
+describe("parseTrending（GitHub Trending の HTML の解析）", () => {
+  it("正常系: h2 から owner/repo を読み取り、説明の空白を1つにまとめる", () => {
     assert.deepEqual(parseTrending(TRENDING_HTML, 10), [
       { name: "owner-one/repo-one", description: "A fast & friendly tool for things" },
       { name: "owner-two/repo-two", description: "" },
@@ -75,7 +75,7 @@ describe("parseTrending", () => {
     ]);
   });
 
-  it("stops at limit", () => {
+  it("境界値: 件数の上限に達したらそれ以上読まない", () => {
     assert.deepEqual(
       parseTrending(TRENDING_HTML, 2).map((r) => r.name),
       ["owner-one/repo-one", "owner-two/repo-two"],
@@ -83,7 +83,7 @@ describe("parseTrending", () => {
     assert.deepEqual(parseTrending(TRENDING_HTML, 0), []);
   });
 
-  it("does not carry a description over to the next article", () => {
+  it("正常系: 説明の無いリポジトリに前のリポジトリの説明を引き継がない", () => {
     const html = `
       <article class="Box-row"><h2 class="h3 lh-condensed"><a>a / one</a></h2><p class="col-9 color-fg-muted my-1">First</p></article>
       <article class="Box-row"><h2 class="h3 lh-condensed"><a>b / two</a></h2></article>`;
@@ -93,7 +93,7 @@ describe("parseTrending", () => {
     ]);
   });
 
-  it("ignores h2 and p outside the expected classes, and articles without Box-row", () => {
+  it("正常系: 決まったクラスの無い h2・p と、Box-row の無い article は読まない", () => {
     const html = `
       <article class="other"><h2 class="h3 lh-condensed"><a>x / y</a></h2></article>
       <article class="Box-row"><h2 class="h3"><a>no / condensed</a></h2></article>
@@ -101,12 +101,12 @@ describe("parseTrending", () => {
     assert.deepEqual(parseTrending(html, 5), [{ name: "c/three", description: "" }]);
   });
 
-  it("returns nothing for a page without trending rows", () => {
+  it("異常系: リポジトリの行が無いページでは空の配列を返す", () => {
     assert.deepEqual(parseTrending("<html><body><p>Rate limited</p></body></html>", 5), []);
   });
 });
 
-describe("fetchGithubTrending", () => {
+describe("fetchGithubTrending（GitHub Trending の取得）", () => {
   beforeEach(() => {
     mock.method(console, "log", () => {});
   });
@@ -114,7 +114,7 @@ describe("fetchGithubTrending", () => {
     mock.restoreAll();
   });
 
-  it("turns repositories into articles with GitHub URLs and sends a browser User-Agent", async () => {
+  it("正常系: リポジトリを GitHub の URL 付きの記事にし、ブラウザの User-Agent を送る", async () => {
     const { fetcher, calls } = fakeFetcher({ [GITHUB_TRENDING_URL]: ok(TRENDING_HTML, "text/html; charset=utf-8") });
     const articles = await fetchGithubTrending(fetcher, 2);
     assert.deepEqual(articles, [
@@ -138,7 +138,7 @@ describe("fetchGithubTrending", () => {
     assert.equal(calls[0].timeoutMs, 10_000);
   });
 
-  it("returns nothing and warns on HTTP errors", async () => {
+  it("異常系: HTTP エラーのときは警告を出して空の配列を返す", async () => {
     const log = mock.method(console, "log", () => {});
     const { fetcher } = fakeFetcher({ [GITHUB_TRENDING_URL]: ok(TRENDING_HTML, "text/html", 500) });
     assert.deepEqual(await fetchGithubTrending(fetcher, 5), []);
@@ -146,13 +146,13 @@ describe("fetchGithubTrending", () => {
     assert.match(String(log.mock.calls[0].arguments[0]), /GitHub Trending の取得失敗: 500/);
   });
 
-  it("returns nothing when the fetcher throws", async () => {
+  it("異常系: 取得で例外が起きたときは空の配列を返す", async () => {
     const { fetcher } = fakeFetcher({ [GITHUB_TRENDING_URL]: new Error("timeout") });
     assert.deepEqual(await fetchGithubTrending(fetcher, 5), []);
   });
 });
 
-describe("fetchRss", () => {
+describe("fetchRss（RSS フィードの取得）", () => {
   beforeEach(() => {
     mock.method(console, "log", () => {});
   });
@@ -160,7 +160,7 @@ describe("fetchRss", () => {
     mock.restoreAll();
   });
 
-  it("sends the feedparser headers and applies the limit", async () => {
+  it("正常系: feedparser と同じヘッダを送り、件数の上限で切る", async () => {
     const url = "https://example.com/feed";
     const { fetcher, calls } = fakeFetcher({ [url]: ok(rssWithTitles("X", 8)) });
     const articles = await fetchRss("X", url, fetcher, 3);
@@ -172,13 +172,13 @@ describe("fetchRss", () => {
     assert.match(calls[0].headers.Accept, /application\/rss\+xml/);
   });
 
-  it("still parses the body of an HTTP error, as feedparser does", async () => {
+  it("異常系: HTTP エラーでも feedparser と同じく本文を解析する", async () => {
     const url = "https://example.com/feed";
     const { fetcher } = fakeFetcher({ [url]: ok(rssWithTitles("Y", 2), "application/xml", 404) });
     assert.equal((await fetchRss("Y", url, fetcher, 5)).length, 2);
   });
 
-  it("returns nothing and warns when the fetcher throws", async () => {
+  it("異常系: 取得で例外が起きたときは警告を出して空の配列を返す", async () => {
     const log = mock.method(console, "log", () => {});
     const url = "https://example.com/feed";
     const { fetcher } = fakeFetcher({ [url]: new Error("ECONNRESET") });
@@ -187,7 +187,7 @@ describe("fetchRss", () => {
   });
 });
 
-describe("fetchAllNews", () => {
+describe("fetchAllNews（全ソースの取得）", () => {
   beforeEach(() => {
     mock.method(console, "log", () => {});
   });
@@ -195,7 +195,7 @@ describe("fetchAllNews", () => {
     mock.restoreAll();
   });
 
-  it("returns GitHub Trending first, then the feeds in RSS_FEEDS order", async () => {
+  it("正常系: GitHub Trending を先頭に、RSS_FEEDS の順でソースを並べる", async () => {
     const { fetcher, calls } = fakeFetcher(allRoutes());
     const news = await fetchAllNews(fetcher, 5);
     assert.deepEqual(Object.keys(news), ["GitHub Trending", ...Object.keys(RSS_FEEDS)]);
@@ -205,7 +205,7 @@ describe("fetchAllNews", () => {
     );
   });
 
-  it("applies the per-source limit to every source and labels articles with their source", async () => {
+  it("正常系: どのソースにも件数の上限をかけ、記事にソース名を入れる", async () => {
     const { fetcher } = fakeFetcher(allRoutes());
     const news = await fetchAllNews(fetcher, 2);
     for (const [source, articles] of Object.entries(news)) {
@@ -221,7 +221,7 @@ describe("fetchAllNews", () => {
     assert.equal(news["Google Research Blog"][0].url, "https://blog.example.org/2026/12/one");
   });
 
-  it("omits sources that produced no articles", async () => {
+  it("正常系: 記事が0件のソースは結果に入れない", async () => {
     const routes = allRoutes();
     routes[RSS_FEEDS["dev.to"]] = ok(rssWithTitles("empty", 0));
     routes[RSS_FEEDS["OpenAI Blog"]] = ok("<html><body>Forbidden</body></html>", "text/html", 403);
@@ -238,7 +238,7 @@ describe("fetchAllNews", () => {
     );
   });
 
-  it("drops only the feed whose fetch throws", async () => {
+  it("異常系: 取得で例外が起きたフィードだけを落とし、残りは取得する", async () => {
     const routes = allRoutes();
     routes[RSS_FEEDS["Hacker News"]] = new Error("network down");
     const { fetcher, calls } = fakeFetcher(routes);
@@ -251,7 +251,7 @@ describe("fetchAllNews", () => {
     assert.equal(calls.length, 1 + Object.keys(RSS_FEEDS).length);
   });
 
-  it("drops GitHub Trending when it answers HTTP 500 but keeps the feeds", async () => {
+  it("異常系: GitHub Trending が HTTP 500 を返したら Trending だけを落とす", async () => {
     const routes = allRoutes();
     routes[GITHUB_TRENDING_URL] = ok(TRENDING_HTML, "text/html; charset=utf-8", 500);
     const { fetcher } = fakeFetcher(routes);
@@ -259,7 +259,7 @@ describe("fetchAllNews", () => {
     assert.deepEqual(Object.keys(news), Object.keys(RSS_FEEDS));
   });
 
-  it("returns an empty object when every source fails", async () => {
+  it("異常系: すべてのソースが失敗したら空のオブジェクトを返す", async () => {
     const routes: Record<string, FetchResult | Error> = { [GITHUB_TRENDING_URL]: new Error("down") };
     for (const url of Object.values(RSS_FEEDS)) routes[url] = new Error("down");
     const { fetcher } = fakeFetcher(routes);
@@ -267,28 +267,28 @@ describe("fetchAllNews", () => {
   });
 });
 
-describe("maxArticlesPerSource", () => {
-  it("is 5 without a Jev key", () => {
+describe("maxArticlesPerSource（ソースごとの取得件数）", () => {
+  it("正常系: Jev のキーが無ければ5件にする", () => {
     assert.equal(maxArticlesPerSource({}), 5);
   });
 
-  it("is 12 with TYPESAFE_API_KEY or JEV_API_KEY", () => {
+  it("正常系: TYPESAFE_API_KEY か JEV_API_KEY があれば12件にする", () => {
     assert.equal(maxArticlesPerSource({ TYPESAFE_API_KEY: "key" }), 12);
     assert.equal(maxArticlesPerSource({ JEV_API_KEY: "key" }), 12);
     assert.equal(maxArticlesPerSource({ TYPESAFE_API_KEY: "a", JEV_API_KEY: "b" }), 12);
   });
 
-  it("treats an empty key as no key", () => {
+  it("境界値: 空文字のキーはキーが無いものとして扱う", () => {
     assert.equal(maxArticlesPerSource({ TYPESAFE_API_KEY: "", JEV_API_KEY: "" }), 5);
   });
 
-  it("lets FETCH_PER_SOURCE override both defaults", () => {
+  it("正常系: FETCH_PER_SOURCE があればその件数にする", () => {
     assert.equal(maxArticlesPerSource({ FETCH_PER_SOURCE: "7" }), 7);
     assert.equal(maxArticlesPerSource({ FETCH_PER_SOURCE: "3", TYPESAFE_API_KEY: "key" }), 3);
     assert.equal(maxArticlesPerSource({ FETCH_PER_SOURCE: "20", JEV_API_KEY: "key" }), 20);
   });
 
-  it("reads process.env by default", () => {
+  it("正常系: 引数が無ければ process.env を読む", () => {
     const saved = { ...process.env };
     try {
       delete process.env.TYPESAFE_API_KEY;
