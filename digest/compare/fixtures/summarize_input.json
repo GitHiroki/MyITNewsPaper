@@ -1,0 +1,394 @@
+{
+  "now": "2026-12-12T06:37:00+09:00",
+  "news": {
+    "GitHub Trending": [
+      {
+        "source": "GitHub Trending",
+        "title": "octo/fast-thing",
+        "url": "https://github.com/octo/fast-thing",
+        "summary": "A blazing fast thing for building things",
+        "published": "",
+        "jev_score": 3.0
+      },
+      {
+        "source": "GitHub Trending",
+        "title": "someone/no-desc",
+        "url": "https://github.com/someone/no-desc",
+        "summary": "",
+        "published": "",
+        "jev_score": 2.5
+      }
+    ],
+    "Zenn トレンド": [
+      {
+        "source": "Zenn トレンド",
+        "title": "TypeScript の型パズル入門",
+        "url": "https://zenn.dev/a/articles/1",
+        "summary": "<p>型を  使って　パズルを解く&hellip; &lt;T&gt; の話です。</p>\n<img src=x>",
+        "published": "Fri, 11 Dec 2026 10:00:00 GMT",
+        "jev_score": 4.0
+      },
+      {
+        "source": "Zenn トレンド",
+        "title": "絵文字の境界",
+        "url": "https://zenn.dev/b/articles/2",
+        "summary": "<div>ああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ😀いいいいいいいいいいいいいいいいいいいいいいいいいいいいいい</div>",
+        "published": "",
+        "jev_score": 2.0
+      }
+    ],
+    "Hacker News": [
+      {
+        "source": "Hacker News",
+        "title": "FooDB 2.0 released",
+        "url": "https://news.example.com/foodb",
+        "summary": "<p>Researchers at Example Labs released <b>FooDB 2.0</b>, a distributed database &amp; query engine. Sentence 0 explains benchmark results with 3&times; speedups &mdash; and more&nbsp;details. Sentence 1 explains benchmark results with 3&times; speedups &mdash; and more&nbsp;details. Sentence 2 explains benchmark results with 3&times; speedups &mdash; and more&nbsp;details. Sentence 3 explains benchmark results with 3&times; speedups &mdash; and more&nbsp;details. Sentence 4 explains benchmark results with 3&times; speedups &mdash; and more&nbsp;details. Sentence 5 explains benchmark results with 3&times; speedups &mdash; and more&nbsp;details. Sentence 6 explains benchmark results with 3&times; speedups &mdash; and more&nbsp;details. Sentence 7 explains benchmark results with 3&times; speedups &mdash; and more&nbsp;details. Sentence 8 explains benchmark results with 3&times; speedups &mdash; and more&nbsp;details. Sentence 9 explains benchmark results with 3&times; speedups &mdash; and more&nbsp;details. Sentence 10 explains benchmark results with 3&times; speedups &mdash; and more&nbsp;details. Sentence 11 explains benchmark results with 3&times; speedups &mdash; and more&nbsp;details. Sentence 12 explains benchmark results with 3&times; speedups &mdash; and more&nbsp;details. Sentence 13 explains benchmark results with 3&times; speedups &mdash; and more&nbsp;details. Sentence 14 explains benchmark results with 3&times; speedups &mdash; and more&nbsp;details. Sentence 15 explains benchmark results with 3&times; speedups &mdash; and more&nbsp;details. Sentence 16 explains benchmark results with 3&times; speedups &mdash; and more&nbsp;details. Sentence 17 explains benchmark results with 3&times; speedups &mdash; and more&nbsp;details. Sentence 18 explains benchmark results with 3&times; speedups &mdash; and more&nbsp;details. Sentence 19 explains benchmark results with 3&times; speedups &mdash; and more&nbsp;details.</p>",
+        "published": "Fri, 11 Dec 2026 01:02:03 +0000",
+        "jev_score": 3.0
+      },
+      {
+        "source": "Hacker News",
+        "title": "Ask HN: What's your setup?",
+        "url": "https://news.ycombinator.com/item?id=1",
+        "summary": "<a href=\"https://news.ycombinator.com/item?id=1\">Comments</a>",
+        "published": "",
+        "jev_score": 2.5
+      },
+      {
+        "source": "Hacker News",
+        "title": "Unscored item",
+        "url": "https://news.example.com/unscored",
+        "summary": "",
+        "published": "",
+        "jev_score": null
+      }
+    ],
+    "dev.to": [
+      {
+        "source": "dev.to",
+        "title": "C++ & Rust <compared>",
+        "url": "https://dev.to/x/cpp-rust",
+        "summary": "Which one? &#128; &#x1F600;",
+        "published": "2026-12-10T08:00:00Z",
+        "jev_score": 2.0
+      }
+    ],
+    "gihyo.jp": [],
+    "OpenAI Blog": [
+      {
+        "source": "OpenAI Blog",
+        "title": "New model card",
+        "url": "https://openai.com/index/model-card",
+        "summary": "We are publishing a model card.",
+        "published": "",
+        "jev_score": 3.5
+      }
+    ],
+    "Google Research Blog": [
+      {
+        "source": "Google Research Blog",
+        "title": "Weather forecasting with ML",
+        "url": "https://blog.google/research/weather",
+        "summary": "A new forecasting model.",
+        "published": "",
+        "jev_score": 1.0
+      }
+    ],
+    "The Hacker News": [
+      {
+        "source": "The Hacker News",
+        "title": "Critical flaw in XYZ",
+        "url": "https://thehackernews.com/2026/12/xyz.html",
+        "summary": "Patch now.",
+        "published": "Thu, 10 Dec 2026 12:00:00 +0530",
+        "jev_score": 3.0
+      }
+    ],
+    "ITmedia": [
+      {
+        "source": "ITmedia",
+        "title": "国内クラウド市場の動向",
+        "url": "https://www.itmedia.co.jp/news/1.html",
+        "summary": "市場規模は拡大を続けています。",
+        "published": ""
+      }
+    ],
+    "日経XTECH": [
+      {
+        "source": "日経XTECH",
+        "title": "生成AIの業務活用",
+        "url": "https://xtech.nikkei.com/atcl/1/",
+        "summary": "",
+        "published": ""
+      },
+      {
+        "source": "日経XTECH",
+        "title": "量子コンピューター最前線",
+        "url": "https://xtech.nikkei.com/atcl/2/",
+        "summary": "量子ビットの数が増えています。",
+        "published": ""
+      }
+    ],
+    "Unlisted Feed": [
+      {
+        "source": "Unlisted Feed",
+        "title": "Not on the page",
+        "url": "https://unlisted.example.com/1",
+        "summary": "x",
+        "published": "",
+        "jev_score": 4.0
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "degraded",
+      "score_enabled": true,
+      "score_report": {
+        "status": "ok",
+        "scored": 13,
+        "failed": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "picks": {},
+        "dropped": 4,
+        "below_min": 2,
+        "min_fallback": [],
+        "aborted": ""
+      },
+      "responses": {
+        "GitHub Trending": [
+          {
+            "text": "```json\n[{\"title_ja\": \"octo/fast-thing\", \"url\": \"https://github.com/octo/fast-thing\", \"summary\": \"物を作るための非常に高速なツールです。\"}, {\"title_ja\": \"someone/no-desc\", \"url\": \"https://github.com/someone/no-desc\", \"summary\": \"\"}]\n```"
+          }
+        ],
+        "Zenn トレンド": [
+          {
+            "text": "[{\"title_ja\": \"TypeScript の型パズル入門\", \"url\": \"https://zenn.dev/a/articles/1\", \"summary\": \"型でパズルを解く方法を紹介しています。\"}, {\"title_ja\": \"絵文字の境界\", \"url\": \"https://zenn.dev/b/articles/2\", \"summary\": \"絵文字😀を含む文章です。\"}]"
+          }
+        ],
+        "Hacker News": [
+          {
+            "error": "rate_limit",
+            "message": "Rate limited"
+          },
+          {
+            "error": "server",
+            "message": "Internal server error"
+          },
+          {
+            "text": "\n  [{\"title_ja\": \"FooDB 2.0 がリリース\", \"url\": \"https://news.example.com/foodb\", \"summary\": \"Example Labs が分散データベース FooDB 2.0 を公開しました。ベンチマークで3倍の高速化を示しています。\"}, {\"title_ja\": \"Ask HN: あなたの環境は？\", \"url\": \"https://news.ycombinator.com/item?id=1\", \"summary\": \"開発環境を尋ねるスレッドです。\"}]  \n"
+          }
+        ],
+        "dev.to": [
+          {
+            "text": "申し訳ありませんが、JSON を返せませんでした。"
+          }
+        ],
+        "OpenAI Blog": [
+          {
+            "text": "[{\"title_ja\": \"新しいモデルカード\", \"url\": \"https://openai.com/index/model-card\"}]"
+          }
+        ],
+        "Google Research Blog": [
+          {
+            "content": []
+          }
+        ],
+        "The Hacker News": [
+          {
+            "error": "connection",
+            "message": "Connection error."
+          },
+          {
+            "error": "connection",
+            "message": "Connection error."
+          },
+          {
+            "error": "connection",
+            "message": "Connection error."
+          }
+        ],
+        "ITmedia": [
+          {
+            "error": "not_found",
+            "message": "model not found"
+          }
+        ],
+        "日経XTECH": [
+          {
+            "text": "[{\"title_ja\": \"生成AIの業務活用\", \"url\": \"https://xtech.nikkei.com/atcl/1/\", \"summary\": 123}, {\"title_ja\": \"量子コンピューター最前線\", \"url\": \"https://xtech.nikkei.com/atcl/2/\", \"summary\": null, \"extra\": [1.0, true]}, {\"title_ja\": \"要約側だけの記事\", \"url\": \"https://xtech.nikkei.com/atcl/9/\", \"summary\": \"元の記事に無い URL です。\"}]"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ok",
+      "now": "2026-12-13T00:05:09+09:00",
+      "score_enabled": true,
+      "score_report": {
+        "status": "degraded",
+        "scored": 11,
+        "failed": 2,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "picks": {},
+        "dropped": 3,
+        "below_min": 1,
+        "min_fallback": [],
+        "aborted": ""
+      },
+      "responses": {
+        "GitHub Trending": [
+          {
+            "text": "```json\n[{\"title_ja\": \"octo/fast-thing\", \"url\": \"https://github.com/octo/fast-thing\", \"summary\": \"物を作るための非常に高速なツールです。\"}, {\"title_ja\": \"someone/no-desc\", \"url\": \"https://github.com/someone/no-desc\", \"summary\": \"\"}]\n```"
+          }
+        ],
+        "Zenn トレンド": [
+          {
+            "text": "[{\"title_ja\": \"TypeScript の型パズル入門\", \"url\": \"https://zenn.dev/a/articles/1\", \"summary\": \"型でパズルを解く方法を紹介しています。\"}, {\"title_ja\": \"絵文字の境界\", \"url\": \"https://zenn.dev/b/articles/2\", \"summary\": \"絵文字😀を含む文章です。\"}]"
+          }
+        ],
+        "Hacker News": [
+          {
+            "text": "\n  [{\"title_ja\": \"FooDB 2.0 がリリース\", \"url\": \"https://news.example.com/foodb\", \"summary\": \"Example Labs が分散データベース FooDB 2.0 を公開しました。ベンチマークで3倍の高速化を示しています。\"}, {\"title_ja\": \"Ask HN: あなたの環境は？\", \"url\": \"https://news.ycombinator.com/item?id=1\", \"summary\": \"開発環境を尋ねるスレッドです。\"}]  \n"
+          }
+        ],
+        "dev.to": [
+          {
+            "text": "[{\"title_ja\": \"C++ と Rust の比較\", \"url\": \"https://dev.to/x/cpp-rust\", \"summary\": \"どちらを選ぶべきかを & と <b> 付きで論じています。\"}]"
+          }
+        ],
+        "OpenAI Blog": [
+          {
+            "text": "[{\"title_ja\": \"新しいモデルカード\", \"url\": \"https://openai.com/index/model-card\", \"summary\": \"モデルカードを公開しました。\"}]"
+          }
+        ],
+        "Google Research Blog": [
+          {
+            "text": "[{\"title_ja\": \"機械学習による天気予報\", \"url\": \"https://blog.google/research/weather\", \"summary\": \"新しい予報モデルです。\"}]"
+          }
+        ],
+        "The Hacker News": [
+          {
+            "text": "[{\"title_ja\": \"XYZ に重大な脆弱性\", \"url\": \"https://thehackernews.com/2026/12/xyz.html\", \"summary\": \"すぐにパッチを適用してください。\"}]"
+          }
+        ],
+        "ITmedia": [
+          {
+            "text": "[{\"title_ja\": \"国内クラウド市場の動向\", \"url\": \"https://www.itmedia.co.jp/news/1.html\", \"summary\": \"市場は拡大を続けています。\"}]"
+          }
+        ],
+        "日経XTECH": [
+          {
+            "text": "[{\"title_ja\": \"生成AIの業務活用\", \"url\": \"https://xtech.nikkei.com/atcl/1/\", \"summary\": 123}, {\"title_ja\": \"量子コンピューター最前線\", \"url\": \"https://xtech.nikkei.com/atcl/2/\", \"summary\": null, \"extra\": [1.0, true]}, {\"title_ja\": \"要約側だけの記事\", \"url\": \"https://xtech.nikkei.com/atcl/9/\", \"summary\": \"元の記事に無い URL です。\"}]"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fatal_credit",
+      "score_enabled": false,
+      "score_report": {
+        "status": "disabled",
+        "scored": 0,
+        "failed": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "picks": {},
+        "dropped": 1,
+        "below_min": 0,
+        "min_fallback": [],
+        "aborted": ""
+      },
+      "responses": {
+        "Zenn トレンド": [
+          {
+            "text": "[{\"title_ja\": \"TypeScript の型パズル入門\", \"url\": \"https://zenn.dev/a/articles/1\", \"summary\": \"型でパズルを解く方法を紹介しています。\"}, {\"title_ja\": \"絵文字の境界\", \"url\": \"https://zenn.dev/b/articles/2\", \"summary\": \"絵文字😀を含む文章です。\"}]"
+          }
+        ],
+        "GitHub Trending": [
+          {
+            "text": "```json\n[{\"title_ja\": \"octo/fast-thing\", \"url\": \"https://github.com/octo/fast-thing\", \"summary\": \"物を作るための非常に高速なツールです。\"}, {\"title_ja\": \"someone/no-desc\", \"url\": \"https://github.com/someone/no-desc\", \"summary\": \"\"}]\n```"
+          }
+        ],
+        "Hacker News": [
+          {
+            "error": "bad_request",
+            "message": "Your credit balance is too low to access the Anthropic API."
+          }
+        ]
+      }
+    },
+    {
+      "name": "fatal_auth",
+      "score_enabled": false,
+      "score_report": {
+        "status": "disabled",
+        "scored": 0,
+        "failed": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "picks": {},
+        "dropped": 0,
+        "below_min": 0,
+        "min_fallback": [],
+        "aborted": ""
+      },
+      "responses": {
+        "Zenn トレンド": [
+          {
+            "error": "auth",
+            "message": "invalid x-api-key"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fatal_permission",
+      "score_enabled": false,
+      "score_report": {
+        "status": "disabled",
+        "scored": 0,
+        "failed": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "picks": {},
+        "dropped": 0,
+        "below_min": 0,
+        "min_fallback": [],
+        "aborted": ""
+      },
+      "responses": {
+        "Zenn トレンド": [
+          {
+            "text": "[{\"title_ja\": \"TypeScript の型パズル入門\", \"url\": \"https://zenn.dev/a/articles/1\", \"summary\": \"型でパズルを解く方法を紹介しています。\"}, {\"title_ja\": \"絵文字の境界\", \"url\": \"https://zenn.dev/b/articles/2\", \"summary\": \"絵文字😀を含む文章です。\"}]"
+          }
+        ],
+        "GitHub Trending": [
+          {
+            "error": "permission",
+            "message": "not allowed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "no_api_key",
+      "no_api_key": true,
+      "score_enabled": true,
+      "score_report": {
+        "status": "degraded",
+        "scored": 1,
+        "failed": 12,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "picks": {},
+        "dropped": 0,
+        "below_min": 0,
+        "min_fallback": [],
+        "aborted": ""
+      }
+    }
+  ]
+}

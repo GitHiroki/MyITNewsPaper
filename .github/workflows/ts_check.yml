@@ -5,11 +5,17 @@ name: TS Check
 #   - 型チェックとテスト
 #   - 取得の比較: 各ソースの応答を一度だけ取得して保存し、同じ中身を Python 版（fetch_news.py）と
 #     TS 版の両方に通して結果を比べる（#49）
+#   - 要約・HTML・過去分の比較: 決まった入力と決まった Claude の応答（偽物）を Python 版（main.py）と
+#     TS 版（main.ts）の両方に通し、書き出したものをバイト単位で比べる（#51）
 on:
   pull_request:
     paths:
       - "digest/**"
       - "fetch_news.py"
+      - "summarize.py"
+      - "archive.py"
+      - "main.py"
+      - "templates/**"
       - "requirements.txt"
       - ".github/workflows/ts_check.yml"
   workflow_dispatch:
@@ -65,3 +71,14 @@ jobs:
 
       - name: Compare
         run: node compare/diff_fetch.ts "$RUNNER_TEMP/py.json" "$RUNNER_TEMP/ts.json"
+
+      # 取得の比較が違いで落ちても、こちらの比較は別に確かめる
+      - name: Summarize with Python and TS
+        if: ${{ !cancelled() }}
+        run: |
+          python -I compare/summarize_py.py "$GITHUB_WORKSPACE" compare/fixtures/summarize_input.json "$RUNNER_TEMP/summarize_py"
+          node compare/summarize_ts.ts compare/fixtures/summarize_input.json "$RUNNER_TEMP/summarize_ts"
+
+      - name: Compare summarize
+        if: ${{ !cancelled() }}
+        run: node compare/diff_summarize.ts "$RUNNER_TEMP/summarize_py" "$RUNNER_TEMP/summarize_ts"
