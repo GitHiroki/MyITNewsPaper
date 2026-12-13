@@ -261,18 +261,18 @@ describe("resolveLink（相対 URL の解決）", () => {
 });
 
 // feedparser は要素を出てきた順に読む。最初の概要か本文が summary になり、2つ目以降は content 扱いになる。
-// 本番のフィード（Google Research Blog）で、media:description が description より先に来て、
-// さらに og の中に空の description がある記事がこれに当たった
-describe("parseFeedText（概要の選び方。feedparser と同じく要素の順番で決める）", () => {
+// ただし media:description（画像の説明）は記事の内容ではないので読まない。本番のフィード（Google Research Blog）で、
+// media:description が description より先に来て、さらに og の中に空の description がある記事があった
+describe("parseFeedText（概要の選び方。要素の順番で決め、画像の説明は読まない）", () => {
   const ns = 'xmlns:media="http://search.yahoo.com/mrss/" xmlns:content="http://purl.org/rss/1.0/modules/content/"';
   const parse = (item: string) =>
     parseFeedText(`<?xml version="1.0"?><rss version="2.0" ${ns}><channel><title>t</title>${item}</channel></rss>`)[0]!;
 
-  it("正常系: 入れ子の media:description が description より先にあるとき、media:description が概要になること", () => {
+  it("正常系: 入れ子の media:description が description より先にあるとき、description が概要になること", () => {
     const e = parse(
       '<item><title>a</title><media:content url="https://e.com/i.png"><media:description>Image caption</media:description></media:content><description>Real summary</description></item>',
     );
-    assert.equal(e.summary, "Image caption");
+    assert.equal(e.summary, "Real summary");
   });
 
   it("正常系: media:description が description より後にあるとき、description が概要になること", () => {
@@ -280,16 +280,23 @@ describe("parseFeedText（概要の選び方。feedparser と同じく要素の�
     assert.equal(e.summary, "Real summary");
   });
 
-  it("正常系: content:encoded が description より先にあるとき、content:encoded が概要になること", () => {
-    const e = parse("<item><content:encoded><![CDATA[<p>Body</p>]]></content:encoded><description>Short</description></item>");
-    assert.equal(e.summary, "<p>Body</p>");
-  });
-
-  it("正常系: Google のブログのように og の中の空の description が後から来るとき、それは無視され、最初の media:description が概要になること", () => {
+  it("正常系: Google のブログのように media:description が先にあり、og の中の空の description が後から来るとき、最初の description が概要になること", () => {
     const e = parse(
       '<item><media:description>Caption</media:description><description>Real</description><og xmlns:og="http://ogp.me/ns#"><description/></og></item>',
     );
-    assert.equal(e.summary, "Caption");
+    assert.equal(e.summary, "Real");
+  });
+
+  it("境界値: media:description しか無いとき、概要は無いままになること", () => {
+    const e = parse(
+      '<item><title>a</title><media:content url="https://e.com/i.png"><media:description>Image caption</media:description></media:content></item>',
+    );
+    assert.equal(e.summary, undefined);
+  });
+
+  it("正常系: content:encoded が description より先にあるとき、content:encoded が概要になること", () => {
+    const e = parse("<item><content:encoded><![CDATA[<p>Body</p>]]></content:encoded><description>Short</description></item>");
+    assert.equal(e.summary, "<p>Body</p>");
   });
 
   it("正常系: description が2つあるとき、最初の description が概要になること", () => {
