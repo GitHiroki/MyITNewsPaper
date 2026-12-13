@@ -4,9 +4,11 @@
  *
  * 取り出すのは fetch_news.ts が使う項目（title / link / summary / published）だけで、
  * これまで使ってきた Python の feedparser と同じ決まりで取り出す（同じフィードから同じ記事が並ぶようにするため）。
- *   - summary: feedparser は要素を出てきた順に読み、最初に出てきた概要（description、Atom の summary、
- *     media:description など）か本文（content:encoded、Atom の content）を summary にする。
- *     2つ目以降は content 扱いになって summary を変えない。このため、要素の順番を保ったまま解析する
+ *   - summary: feedparser は要素を出てきた順に読み、最初に出てきた概要（description、Atom の summary など）か
+ *     本文（content:encoded、Atom の content）を summary にする。2つ目以降は content 扱いになって summary を変えない。
+ *     このため、要素の順番を保ったまま解析する。
+ *     ただし画像の説明（media:description）は読まない。feedparser はこれも概要として扱うが、記事の内容ではないため。
+ *     概要も本文も無い記事は summary が無いままになる
  *   - link: link が無ければ、isPermaLink が false でない guid を使う
  *   - published: pubDate（Atom は published / issued）。dc:date は feedparser では updated 扱いなので使わない
  *   - 値の前後の空白は取り除く
@@ -37,8 +39,9 @@ const parser = new XMLParser({
   htmlEntities: true,
 });
 
-// feedparser が summary として扱う要素と、content として扱う要素
-const SUMMARY_TAGS = new Set(["description", "dc:description", "media:description", "itunes:summary", "summary"]);
+// summary として扱う要素と、content として扱う要素。
+// feedparser は media:description（画像の説明）も summary として扱うが、記事の内容ではないので含めない
+const SUMMARY_TAGS = new Set(["description", "dc:description", "itunes:summary", "summary"]);
 const CONTENT_TAGS = new Set(["content:encoded", "content"]);
 
 function tagOf(node: XNode): string | undefined {
@@ -79,7 +82,8 @@ function firstText(nodes: XNode[], ...tags: string[]): string | undefined {
 /**
  * 記事の中の要素を出てきた順にたどり、feedparser と同じ決まりで summary を決める。
  * feedparser は最初に出てきた概要か本文を summary にし、それより後の概要は content 扱いにする。
- * 入れ子の要素（media:content の中や、Google の og の中の description）も同じ順番で数える
+ * 入れ子の要素（Google の og の中の description など）も同じ順番で数える。
+ * media:description（画像の説明）は数えないので、それが記事の概要より先にあっても summary にはならない
  */
 function summaryOf(children: XNode[]): string | undefined {
   for (const node of children) {
